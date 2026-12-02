@@ -1,0 +1,32 @@
+@import "tailwindcss";
+
+:root {
+  --mm-navy: #101827;
+  --mm-navy-soft: #1a2438;
+  --mm-blue: #3867ff;
+  --mm-gold: #f5b942;
+  --mm-bg: #f5f7fa;
+  --mm-text: #1c2430;
+}
+
+@theme inline {
+  --color-navy: var(--mm-navy);
+  --color-navy-soft: var(--mm-navy-soft);
+  --color-electric: var(--mm-blue);
+  --color-gold: var(--mm-gold);
+  --color-surface: var(--mm-bg);
+  --color-ink: var(--mm-text);
+  --font-sans: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: #f5f7fa;
+  color: #1c2430;
+  font-family: var(--font-plus-jakarta), system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}

@@ -1,0 +1,98 @@
+"use client";
+
+import React, { useState } from "react";
+import Link from "next/link";
+import { Mail } from "lucide-react";
+
+export default function ForgotPasswordPage() {
+  const [email, setEmail] = useState("");
+  const [message, setMessage] = useState("");
+  const [demoResetUrl, setDemoResetUrl] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setLoading(true);
+    setError("");
+    setMessage("");
+    setDemoResetUrl("");
+    try {
+      const res = await fetch("/api/auth/forgot-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error || "Request failed.");
+      } else {
+        setMessage(data.message);
+        if (data.demoResetUrl) setDemoResetUrl(data.demoResetUrl);
+      }
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <div className="max-w-md mx-auto px-4 py-12">
+      <div className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-xs space-y-5">
+        <div className="text-center space-y-1">
+          <h1 className="text-2xl font-extrabold text-[#101827]">Forgot Password</h1>
+          <p className="text-xs text-slate-500">
+            Enter your account email to generate a time-limited reset token.
+          </p>
+        </div>
+
+        {error && (
+          <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs">
+            {error}
+          </div>
+        )}
+
+        {message && (
+          <div className="p-3.5 rounded-xl bg-blue-50 border border-blue-200 text-blue-900 text-xs space-y-2">
+            <p>{message}</p>
+            {demoResetUrl && (
+              <Link
+                href={demoResetUrl}
+                className="inline-block font-bold text-[#3867FF] underline break-all"
+              >
+                Open Password Reset Page →
+              </Link>
+            )}
+          </div>
+        )}
+
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div className="relative">
+            <Mail className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <input
+              type="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="you@example.com"
+              className="w-full h-11 pl-9 pr-3 rounded-xl border border-slate-300 text-sm"
+            />
+          </div>
+
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full h-11 rounded-xl bg-[#101827] hover:bg-[#3867FF] text-white text-sm font-bold cursor-pointer"
+          >
+            {loading ? "Generating..." : "Send Reset Link"}
+          </button>
+        </form>
+
+        <div className="text-center">
+          <Link href="/login" className="text-xs font-semibold text-[#3867FF] hover:underline">
+            Back to Login
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+}

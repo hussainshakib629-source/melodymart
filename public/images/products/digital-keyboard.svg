@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" width="800" height="800">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="50%" r="60%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#f8fafc"/>
+    </radialGradient>
+    <linearGradient id="bodyGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2b3344"/>
+      <stop offset="50%" stop-color="#141a26"/>
+      <stop offset="100%" stop-color="#0b0f17"/>
+    </linearGradient>
+    <linearGradient id="screenGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0f294a"/>
+      <stop offset="100%" stop-color="#1e4d8c"/>
+    </linearGradient>
+    <filter id="shadow" x="-15%" y="-15%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="22" stdDeviation="18" flood-color="#101827" flood-opacity="0.22"/>
+    </filter>
+  </defs>
+  <rect width="800" height="800" fill="url(#bg)"/>
+  <ellipse cx="400" cy="560" rx="290" ry="34" fill="#101827" opacity="0.10"/>
+  <g transform="translate(60, 230) rotate(-6 340 160)" filter="url(#shadow)">
+    <!-- Main Chassis -->
+    <rect x="20" y="60" width="640" height="215" rx="16" fill="url(#bodyGrad)"/>
+    <rect x="20" y="60" width="640" height="90" rx="12" fill="#1b2333"/>
+    <!-- Speaker Grilles -->
+    <rect x="42" y="74" width="115" height="62" rx="8" fill="#0d121b" stroke="#2d3748" stroke-width="1.5"/>
+    <rect x="523" y="74" width="115" height="62" rx="8" fill="#0d121b" stroke="#2d3748" stroke-width="1.5"/>
+    <!-- Speaker dots pattern -->
+    <g fill="#2d3748">
+      <circle cx="60" cy="90" r="2"/><circle cx="75" cy="90" r="2"/><circle cx="90" cy="90" r="2"/><circle cx="105" cy="90" r="2"/><circle cx="120" cy="90" r="2"/><circle cx="135" cy="90" r="2"/>
+      <circle cx="60" cy="105" r="2"/><circle cx="75" cy="105" r="2"/><circle cx="90" cy="105" r="2"/><circle cx="105" cy="105" r="2"/><circle cx="120" cy="105" r="2"/><circle cx="135" cy="105" r="2"/>
+      <circle cx="60" cy="120" r="2"/><circle cx="75" cy="120" r="2"/><circle cx="90" cy="120" r="2"/><circle cx="105" cy="120" r="2"/><circle cx="120" cy="120" r="2"/><circle cx="135" cy="120" r="2"/>
+      <circle cx="541" cy="90" r="2"/><circle cx="556" cy="90" r="2"/><circle cx="571" cy="90" r="2"/><circle cx="586" cy="90" r="2"/><circle cx="601" cy="90" r="2"/><circle cx="616" cy="90" r="2"/>
+      <circle cx="541" cy="105" r="2"/><circle cx="556" cy="105" r="2"/><circle cx="571" cy="105" r="2"/><circle cx="586" cy="105" r="2"/><circle cx="601" cy="105" r="2"/><circle cx="616" cy="105" r="2"/>
+      <circle cx="541" cy="120" r="2"/><circle cx="556" cy="120" r="2"/><circle cx="571" cy="120" r="2"/><circle cx="586" cy="120" r="2"/><circle cx="601" cy="120" r="2"/><circle cx="616" cy="120" r="2"/>
+    </g>
+    <!-- LCD Screen & Controls -->
+    <rect x="275" y="76" width="130" height="44" rx="6" fill="url(#screenGrad)" stroke="#3867FF" stroke-width="1.5"/>
+    <path d="M292 104 L305 92 L318 102 L334 88 L350 100 L365 94 L388 94" stroke="#60a5fa" stroke-width="2" fill="none"/>
+    <!-- Knobs & Buttons -->
+    <circle cx="195" cy="94" r="10" fill="#111827" stroke="#64748b" stroke-width="2"/>
+    <circle cx="228" cy="94" r="10" fill="#111827" stroke="#64748b" stroke-width="2"/>
+    <circle cx="442" cy="94" r="11" fill="#111827" stroke="#F5B942" stroke-width="2"/>
+    <rect x="180" y="116" width="18" height="8" rx="2" fill="#3867FF"/>
+    <rect x="206" y="116" width="18" height="8" rx="2" fill="#475569"/>
+    <rect x="232" y="116" width="18" height="8" rx="2" fill="#475569"/>
+    <rect x="430" y="116" width="18" height="8" rx="2" fill="#F5B942"/>
+    <rect x="456" y="116" width="18" height="8" rx="2" fill="#475569"/>
+    <rect x="482" y="116" width="18" height="8" rx="2" fill="#475569"/>
+    <!-- Keybed Frame -->
+    <rect x="38" y="148" width="604" height="114" rx="4" fill="#090d14"/>
+    <!-- 28 White Keys -->
+    <g fill="#f8fafc" stroke="#cbd5e1" stroke-width="1">
+      <rect x="42" y="150" width="20" height="108" rx="2"/><rect x="63" y="150" width="20" height="108" rx="2"/>
+      <rect x="84" y="150" width="20" height="108" rx="2"/><rect x="105" y="150" width="20" height="108" rx="2"/>
+      <rect x="126" y="150" width="20" height="108" rx="2"/><rect x="147" y="150" width="20" height="108" rx="2"/>
+      <rect x="168" y="150" width="20" height="108" rx="2"/><rect x="189" y="150" width="20" height="108" rx="2"/>
+      <rect x="210" y="150" width="20" height="108" rx="2"/><rect x="231" y="150" width="20" height="108" rx="2"/>
+      <rect x="252" y="150" width="20" height="108" rx="2"/><rect x="273" y="150" width="20" height="108" rx="2"/>
+      <rect x="294" y="150" width="20" height="108" rx="2"/><rect x="315" y="150" width="20" height="108" rx="2"/>
+      <rect x="336" y="150" width="20" height="108" rx="2"/><rect x="357" y="150" width="20" height="108" rx="2"/>
+      <rect x="378" y="150" width="20" height="108" rx="2"/><rect x="399" y="150" width="20" height="108" rx="2"/>
+      <rect x="420" y="150" width="20" height="108" rx="2"/><rect x="441" y="150" width="20" height="108" rx="2"/>
+      <rect x="462" y="150" width="20" height="108" rx="2"/><rect x="483" y="150" width="20" height="108" rx="2"/>
+      <rect x="504" y="150" width="20" height="108" rx="2"/><rect x="525" y="150" width="20" height="108" rx="2"/>
+      <rect x="546" y="150" width="20" height="108" rx="2"/><rect x="567" y="150" width="20" height="108" rx="2"/>
+      <rect x="588" y="150" width="20" height="108" rx="2"/><rect x="609" y="150" width="20" height="108" rx="2"/>
+    </g>
+    <!-- Black Keys -->
+    <g fill="#0f172a">
+      <rect x="56" y="150" width="13" height="66" rx="2"/><rect x="77" y="150" width="13" height="66" rx="2"/>
+      <rect x="119" y="150" width="13" height="66" rx="2"/><rect x="140" y="150" width="13" height="66" rx="2"/><rect x="161" y="150" width="13" height="66" rx="2"/>
+      <rect x="203" y="150" width="13" height="66" rx="2"/><rect x="224" y="150" width="13" height="66" rx="2"/>
+      <rect x="266" y="150" width="13" height="66" rx="2"/><rect x="287" y="150" width="13" height="66" rx="2"/><rect x="308" y="150" width="13" height="66" rx="2"/>
+      <rect x="350" y="150" width="13" height="66" rx="2"/><rect x="371" y="150" width="13" height="66" rx="2"/>
+      <rect x="413" y="150" width="13" height="66" rx="2"/><rect x="434" y="150" width="13" height="66" rx="2"/><rect x="455" y="150" width="13" height="66" rx="2"/>
+      <rect x="497" y="150" width="13" height="66" rx="2"/><rect x="518" y="150" width="13" height="66" rx="2"/>
+      <rect x="560" y="150" width="13" height="66" rx="2"/><rect x="581" y="150" width="13" height="66" rx="2"/><rect x="602" y="150" width="13" height="66" rx="2"/>
+    </g>
+  </g>
+</svg>
