@@ -40,6 +40,7 @@ export default function AccountPage() {
 
   // Profile form
   const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
@@ -57,6 +58,7 @@ export default function AccountPage() {
     if (!user) return;
     Promise.resolve().then(() => {
       setName(user.name);
+      setEmail(user.email);
       setPhone(user.phone || "");
       setAddrName(user.name);
       setAddrPhone(user.phone || "");
@@ -140,8 +142,10 @@ export default function AccountPage() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         name,
+        email,
         phone,
-        ...(newPassword ? { currentPassword, newPassword } : {}),
+        ...(currentPassword ? { currentPassword } : {}),
+        ...(newPassword ? { newPassword } : {}),
       }),
     });
     const data = await res.json();
@@ -422,6 +426,16 @@ export default function AccountPage() {
             />
           </div>
           <div>
+            <label className="block text-xs font-bold text-slate-700 mb-1">Email Address</label>
+            <input
+              type="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className="w-full h-10 px-3 rounded-xl border border-slate-300 text-sm"
+            />
+          </div>
+          <div>
             <label className="block text-xs font-bold text-slate-700 mb-1">Phone Number</label>
             <input
               type="tel"
@@ -431,12 +445,17 @@ export default function AccountPage() {
             />
           </div>
           <div className="border-t border-slate-200 pt-4 space-y-3">
-            <p className="text-xs font-bold text-slate-500 uppercase">Change Password (Optional)</p>
+            <p className="text-xs font-bold text-slate-500 uppercase">
+              Security Verification &amp; Password Change
+            </p>
+            <p className="text-[11px] text-slate-500">
+              Enter your current password to update your email or set a new password.
+            </p>
             <input
               type="password"
               value={currentPassword}
               onChange={(e) => setCurrentPassword(e.target.value)}
-              placeholder="Current password"
+              placeholder="Current password (required for email/password change)"
               className="w-full h-10 px-3 rounded-xl border border-slate-300 text-sm"
             />
             <input
@@ -444,7 +463,7 @@ export default function AccountPage() {
               minLength={8}
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
-              placeholder="New password (min 8 chars)"
+              placeholder="New password (min 8 chars, optional)"
               className="w-full h-10 px-3 rounded-xl border border-slate-300 text-sm"
             />
           </div>
