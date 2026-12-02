@@ -29,11 +29,28 @@ export async function POST(request: Request) {
       );
     }
 
+    const bytes = await file.arrayBuffer();
+    const buffer = Buffer.from(bytes);
+
+    if (process.env.VERCEL) {
+      const mimeMap: Record<string, string> = {
+        ".jpg": "image/jpeg",
+        ".jpeg": "image/jpeg",
+        ".png": "image/png",
+        ".webp": "image/webp",
+        ".svg": "image/svg+xml",
+      };
+      const mime = mimeMap[ext] || "image/png";
+      return NextResponse.json(
+        { url: `data:${mime};base64,${buffer.toString("base64")}` },
+        { status: 201 }
+      );
+    }
+
     const uploadDir = path.join(process.cwd(), "public", "uploads");
     await fs.mkdir(uploadDir, { recursive: true });
     const filename = `product-${Date.now()}-${crypto.randomBytes(4).toString("hex")}${ext}`;
-    const bytes = await file.arrayBuffer();
-    await fs.writeFile(path.join(uploadDir, filename), Buffer.from(bytes));
+    await fs.writeFile(path.join(uploadDir, filename), buffer);
 
     return NextResponse.json({ url: `/uploads/${filename}` }, { status: 201 });
   } catch (err) {
