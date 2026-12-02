@@ -29,6 +29,10 @@ export async function PATCH(
     if (body.description !== undefined) data.description = String(body.description).trim();
     if (body.specsJson !== undefined) data.specsJson = String(body.specsJson);
     if (body.warrantyInfo !== undefined) data.warrantyInfo = String(body.warrantyInfo);
+    if (body.deliveryInfo !== undefined) data.deliveryInfo = String(body.deliveryInfo);
+    if (body.searchKeywordsBn !== undefined) {
+      data.searchKeywordsBn = body.searchKeywordsBn ? String(body.searchKeywordsBn).trim() : null;
+    }
     if (body.isFeatured !== undefined) data.isFeatured = Boolean(body.isFeatured);
     if (body.isBestSeller !== undefined) data.isBestSeller = Boolean(body.isBestSeller);
     if (body.isNewArrival !== undefined) data.isNewArrival = Boolean(body.isNewArrival);

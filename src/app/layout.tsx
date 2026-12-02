@@ -1,11 +1,9 @@
-import React, { Suspense } from "react";
+import React from "react";
 import type { Metadata } from "next";
 import { Plus_Jakarta_Sans, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { StoreProvider } from "@/components/StoreProvider";
-import { Header } from "@/components/Header";
-import { Footer } from "@/components/Footer";
-import { CartDrawer } from "@/components/CartDrawer";
+import { StorefrontChrome } from "@/components/StorefrontChrome";
 
 const plusJakarta = Plus_Jakarta_Sans({
   variable: "--font-plus-jakarta",
@@ -32,12 +30,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full flex flex-col bg-[#F5F7FA] text-[#1C2430]">
         <StoreProvider>
-          <Suspense fallback={<div className="h-[108px] bg-[#101827]" />}>
-            <Header />
-          </Suspense>
-          <CartDrawer />
-          <main className="flex-1">{children}</main>
-          <Footer />
+          <StorefrontChrome>{children}</StorefrontChrome>
         </StoreProvider>
       </body>
     </html>

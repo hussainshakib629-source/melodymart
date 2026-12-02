@@ -49,8 +49,9 @@ export async function POST(request: Request) {
         : JSON.stringify(Array.isArray(body.specs) ? body.specs : []);
     const warrantyInfo = String(body.warrantyInfo || "1 Year Store Service Warranty");
     const deliveryInfo = String(body.deliveryInfo || "2–4 business days across Bangladesh");
+    const searchKeywordsBn = String(body.searchKeywordsBn || "").trim();
     const imageUrls: string[] = Array.isArray(body.imageUrls) && body.imageUrls.length > 0
-      ? body.imageUrls.map(String)
+      ? body.imageUrls.map(String).filter(Boolean)
       : ["/images/products/acoustic-guitar.jpg"];
 
     if (!name || !sku || !modelNumber || !brandId || !categoryId || priceBdt <= 0) {
@@ -81,6 +82,7 @@ export async function POST(request: Request) {
         specsJson,
         warrantyInfo,
         deliveryInfo,
+        searchKeywordsBn: searchKeywordsBn || null,
         isFeatured: Boolean(body.isFeatured),
         isBestSeller: Boolean(body.isBestSeller),
         isNewArrival: Boolean(body.isNewArrival ?? true),

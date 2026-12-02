@@ -14,6 +14,9 @@ export async function GET() {
       email: true,
       phone: true,
       createdAt: true,
+      addresses: {
+        select: { id: true, label: true, addressLine: true, cityArea: true, district: true },
+      },
       orders: {
         select: {
           id: true,
