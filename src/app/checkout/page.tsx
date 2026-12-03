@@ -304,7 +304,7 @@ export default function CheckoutPage() {
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 py-8">
+    <div className="w-full max-w-[1800px] mx-auto px-3 sm:px-6 lg:px-10 py-8">
       <h1 className="text-2xl sm:text-3xl font-extrabold text-[#242424] mb-2">Checkout</h1>
       <p className="text-xs text-[#777777] mb-6">
         Complete your delivery details and payment preference for Bangladesh delivery.

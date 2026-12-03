@@ -37,7 +37,7 @@ export function Footer() {
     <footer className="bg-[#0B0B0B] text-neutral-300 mt-auto border-t border-neutral-800">
       {/* Newsletter Strip */}
       <div className="border-b border-neutral-800 bg-[#171717]">
-        <div className="max-w-7xl mx-auto px-4 py-5 flex flex-col lg:flex-row items-center justify-between gap-4">
+        <div className="w-full max-w-[1800px] mx-auto px-4 sm:px-6 lg:px-10 py-5 flex flex-col lg:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-3 text-center lg:text-left">
             <div className="w-10 h-10 rounded-xl bg-[#0B0B0B] border border-[#C6A15B]/40 flex items-center justify-center shrink-0">
               <Mail className="w-5 h-5 text-[#C6A15B]" />
@@ -69,7 +69,7 @@ export function Footer() {
           <div className="flex items-center gap-2.5">
             <span className="text-xs text-neutral-400 mr-1">Follow Us</span>
             <a
-              href="https://facebook.com"
+              href="https://www.facebook.com/Hussain.Shakib.531"
               target="_blank"
               rel="noreferrer"
               aria-label="Facebook"
@@ -80,7 +80,7 @@ export function Footer() {
               </svg>
             </a>
             <a
-              href="https://youtube.com"
+              href="https://youtube.com/@mini_kids_animations?si=bsW0pnqIA2-6VlcR"
               target="_blank"
               rel="noreferrer"
               aria-label="YouTube"
@@ -91,7 +91,7 @@ export function Footer() {
               </svg>
             </a>
             <a
-              href="https://instagram.com"
+              href="https://www.facebook.com/Hussain.Shakib.531"
               target="_blank"
               rel="noreferrer"
               aria-label="Instagram"
@@ -104,7 +104,7 @@ export function Footer() {
               </svg>
             </a>
             <a
-              href="https://tiktok.com"
+              href="https://www.facebook.com/Hussain.Shakib.531"
               target="_blank"
               rel="noreferrer"
               aria-label="TikTok"
@@ -117,7 +117,7 @@ export function Footer() {
       </div>
 
       {/* Main Footer Columns */}
-      <div className="max-w-7xl mx-auto px-4 py-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-8">
+      <div className="w-full max-w-[1800px] mx-auto px-4 sm:px-6 lg:px-10 py-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-8">
         <div className="space-y-3">
           <MelodyMartLogo />
           <p className="text-xs text-neutral-400 leading-relaxed">
@@ -157,11 +157,15 @@ export function Footer() {
           <ul className="space-y-2.5 text-xs">
             <li className="flex items-start gap-2">
               <Phone className="w-4 h-4 text-[#C6A15B] shrink-0 mt-0.5" />
-              <span>+880 1234-567890 (Demo)</span>
+              <a href="tel:+8801882896989" className="hover:text-[#C6A15B] font-semibold">
+                +880 1882-896989 (01882896989)
+              </a>
             </li>
             <li className="flex items-start gap-2">
               <Mail className="w-4 h-4 text-[#C6A15B] shrink-0 mt-0.5" />
-              <span>support@melodymart.example</span>
+              <a href="mailto:hussainshakib629@gmail.com" className="hover:text-[#C6A15B] break-all">
+                hussainshakib629@gmail.com
+              </a>
             </li>
             <li className="flex items-start gap-2">
               <MapPin className="w-4 h-4 text-[#C6A15B] shrink-0 mt-0.5" />
@@ -190,7 +194,7 @@ export function Footer() {
 
       {/* Bottom Copyright */}
       <div className="border-t border-neutral-900 bg-black">
-        <div className="max-w-7xl mx-auto px-4 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-neutral-400">
+        <div className="w-full max-w-[1800px] mx-auto px-4 sm:px-6 lg:px-10 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-neutral-400">
           <p>&copy; 2026 MelodyMart. All rights reserved.</p>
           <p className="text-[#C6A15B] font-semibold">Play More. Shop Better.</p>
         </div>

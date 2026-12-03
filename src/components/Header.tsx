@@ -145,7 +145,7 @@ export function Header() {
     <header className="sticky top-0 z-40 w-full shadow-lg">
       {/* A. Top Announcement Bar */}
       <div className="bg-[#0B0B0B] text-neutral-300 text-xs border-b border-neutral-800/80">
-        <div className="max-w-7xl mx-auto px-4 h-9 flex items-center justify-between gap-4">
+        <div className="w-full max-w-[1800px] mx-auto px-3 sm:px-6 lg:px-10 h-9 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2 truncate">
             <Truck className="w-3.5 h-3.5 text-[#C6A15B] shrink-0" />
             <span className="truncate font-medium">Free Delivery Across Bangladesh</span>
@@ -179,7 +179,7 @@ export function Header() {
 
       {/* B. Main Black Header */}
       <div className="bg-[#171717] text-white border-b border-neutral-800">
-        <div className="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
+        <div className="w-full max-w-[1800px] mx-auto px-3 sm:px-6 lg:px-10 py-2.5 sm:py-3 flex items-center justify-between gap-3 sm:gap-5">
           {/* Mobile Menu + Logo */}
           <div className="flex items-center gap-2 shrink-0">
             <button
@@ -196,7 +196,7 @@ export function Header() {
           </div>
 
           {/* Center Search Bar */}
-          <div ref={searchRef} className="relative hidden md:block flex-1 max-w-xl">
+          <div ref={searchRef} className="relative hidden md:block flex-1 max-w-2xl">
             <form onSubmit={handleSearchSubmit} className="relative flex items-center">
               <input
                 type="text"
@@ -339,9 +339,29 @@ export function Header() {
           </div>
         </div>
 
+        {/* Always-visible Mobile / Small Tablet Search Bar */}
+        <div className="md:hidden border-t border-neutral-800/80 px-3 py-2 bg-[#171717]">
+          <form onSubmit={handleSearchSubmit} className="relative flex items-center">
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search guitars, keyboards, drums..."
+              className="w-full h-9 pl-3.5 pr-10 rounded-full bg-white text-[#242424] placeholder:text-[#777777] text-xs focus:outline-none focus:ring-2 focus:ring-[#C6A15B]"
+            />
+            <button
+              type="submit"
+              className="absolute right-1 h-7 w-7 rounded-full bg-[#C6A15B] text-[#171717] flex items-center justify-center"
+              aria-label="Search"
+            >
+              <Search className="w-3.5 h-3.5" />
+            </button>
+          </form>
+        </div>
+
         {/* Second Navigation Bar */}
         <div className="hidden lg:block border-t border-neutral-800/80 bg-[#171717]">
-          <nav className="max-w-7xl mx-auto px-4 h-11 flex items-center justify-center gap-2 text-[13px] font-medium">
+          <nav className="w-full max-w-[1800px] mx-auto px-6 lg:px-10 h-11 flex items-center justify-center gap-3 text-[13px] font-medium">
             <Link
               href="/"
               className={`px-4 py-1.5 rounded-md transition-colors ${

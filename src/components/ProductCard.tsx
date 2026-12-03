@@ -46,9 +46,9 @@ export function ProductCard({ product }: { product: ProductCardData }) {
   }
 
   return (
-    <div className="group bg-white rounded-xl border border-[#E8E2D8] shadow-xs hover:shadow-lg hover:border-[#C6A15B] transition-all duration-200 flex flex-col overflow-hidden">
+    <div className="group bg-white rounded-2xl border border-[#E8E2D8] shadow-xs hover:shadow-xl hover:border-[#C6A15B] transition-all duration-200 flex flex-col overflow-hidden h-full">
       {/* Top Image Area */}
-      <div className="relative bg-white p-4 pt-5 aspect-square flex items-center justify-center overflow-hidden border-b border-[#E8E2D8]">
+      <div className="relative bg-white p-5 sm:p-6 h-56 sm:h-60 flex items-center justify-center overflow-hidden border-b border-[#E8E2D8]">
         {/* Discount / New Badge */}
         <div className="absolute top-3 left-3 z-10 flex flex-col gap-1">
           {discountPct ? (
@@ -86,7 +86,7 @@ export function ProductCard({ product }: { product: ProductCardData }) {
       </div>
 
       {/* Content */}
-      <div className="p-4 flex-1 flex flex-col justify-between gap-3">
+      <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between gap-3">
         <div>
           <div className="flex items-center justify-between gap-2 mb-1">
             <Link
@@ -138,12 +138,12 @@ export function ProductCard({ product }: { product: ProductCardData }) {
         </div>
 
         {/* Add to Cart (Champagne Gold) + Details (White Bordered) matching reference screenshot */}
-        <div className="grid grid-cols-2 gap-2 pt-1">
+        <div className="flex items-center gap-2 pt-2">
           <button
             type="button"
             disabled={outOfStock || adding}
             onClick={handleAdd}
-            className={`inline-flex items-center justify-center gap-1.5 px-2.5 py-2.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+            className={`flex-1 min-w-0 inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-lg text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
               outOfStock
                 ? "bg-neutral-200 text-neutral-500 cursor-not-allowed"
                 : justAdded
@@ -153,12 +153,12 @@ export function ProductCard({ product }: { product: ProductCardData }) {
           >
             {justAdded ? (
               <>
-                <Check className="w-3.5 h-3.5" />
+                <Check className="w-3.5 h-3.5 shrink-0" />
                 <span>Added</span>
               </>
             ) : (
               <>
-                <ShoppingCart className="w-3.5 h-3.5" />
+                <ShoppingCart className="w-3.5 h-3.5 shrink-0" />
                 <span>{outOfStock ? "Sold Out" : adding ? "..." : t("addToCart")}</span>
               </>
             )}
@@ -166,9 +166,9 @@ export function ProductCard({ product }: { product: ProductCardData }) {
 
           <Link
             href={`/products/${product.slug}`}
-            className="inline-flex items-center justify-center gap-1.5 px-2.5 py-2.5 rounded-lg text-xs font-semibold border border-[#E8E2D8] bg-white text-[#242424] hover:border-[#C6A15B] hover:bg-[#F7F4ED] transition-colors"
+            className="shrink-0 inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-lg text-xs font-semibold whitespace-nowrap border border-[#E8E2D8] bg-white text-[#242424] hover:border-[#C6A15B] hover:bg-[#F7F4ED] transition-colors"
           >
-            <Eye className="w-3.5 h-3.5" />
+            <Eye className="w-3.5 h-3.5 shrink-0" />
             <span>Details</span>
           </Link>
         </div>

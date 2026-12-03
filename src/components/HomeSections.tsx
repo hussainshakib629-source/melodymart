@@ -139,8 +139,8 @@ export function HomeClient({
           <ChevronRight className="w-5 h-5" />
         </button>
 
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-10 py-16 sm:py-20 lg:py-24">
-          <div className="max-w-xl space-y-5">
+        <div className="relative z-10 w-full max-w-[1800px] mx-auto px-4 sm:px-8 lg:px-12 py-12 sm:py-20 lg:py-28">
+          <div className="max-w-2xl space-y-5">
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.08]">
               {activeHero.prefix}{" "}
               <span className="text-[#D6AE69]">{activeHero.highlight}</span>{" "}
@@ -172,7 +172,7 @@ export function HomeClient({
       </section>
 
       {/* D. Shop by Category (10 Featured Categories) */}
-      <section className="max-w-7xl mx-auto px-4 pt-9 pb-7">
+      <section className="w-full max-w-[1800px] mx-auto px-3 sm:px-6 lg:px-10 pt-10 pb-7">
         <div className="flex items-center justify-between gap-4 mb-5">
           <h2 className="text-xl sm:text-2xl font-extrabold text-[#242424]">
             {t("shopByCategory")}
@@ -186,21 +186,21 @@ export function HomeClient({
           </Link>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-5 lg:grid-cols-10 gap-3">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 xl:grid-cols-10 gap-3.5 sm:gap-4">
           {categories.map((cat) => (
             <Link
               key={cat.id}
               href={`/shop?category=${cat.slug}`}
-              className="group bg-white rounded-xl border border-[#E8E2D8] hover:border-[#C6A15B] p-3 shadow-xs hover:shadow-md transition-all flex flex-col items-center text-center"
+              className="group bg-white rounded-2xl border border-[#E8E2D8] hover:border-[#C6A15B] p-3.5 shadow-xs hover:shadow-md transition-all flex flex-col items-center text-center"
             >
-              <div className="w-full aspect-square rounded-lg bg-[#FAF8F4] flex items-center justify-center p-2 overflow-hidden">
+              <div className="w-full aspect-square rounded-xl bg-[#FAF8F4] flex items-center justify-center p-2.5 overflow-hidden">
                 <img
                   src={cat.image || "/images/products/acoustic-guitar.jpg"}
                   alt={cat.name}
                   className="max-h-full max-w-full object-contain group-hover:scale-105 transition-transform duration-300"
                 />
               </div>
-              <h3 className="text-xs font-bold text-[#242424] group-hover:text-[#C6A15B] transition-colors mt-2.5 leading-snug">
+              <h3 className="text-xs sm:text-[13px] font-bold text-[#242424] group-hover:text-[#C6A15B] transition-colors mt-2.5 leading-snug">
                 {cat.name}
               </h3>
             </Link>
@@ -208,8 +208,8 @@ export function HomeClient({
         </div>
       </section>
 
-      {/* E. Featured Products + Right Special Offer Banner (matching reference screenshot) */}
-      <section className="max-w-7xl mx-auto px-4 py-6">
+      {/* E. Featured Products + Right Special Offer Banner (spacious full-screen responsive) */}
+      <section className="w-full max-w-[1800px] mx-auto px-3 sm:px-6 lg:px-10 py-7">
         <div className="flex items-center justify-between gap-4 mb-5">
           <h2 className="text-xl sm:text-2xl font-extrabold text-[#242424]">
             {t("featuredProducts")}
@@ -223,15 +223,13 @@ export function HomeClient({
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
-          <div className="lg:col-span-9 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-3.5">
-            {featuredProducts.slice(0, 5).map((product) => (
-              <ProductCard key={product.id} product={product} />
-            ))}
-          </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 2xl:grid-cols-6 gap-5 items-stretch">
+          {featuredProducts.slice(0, 5).map((product) => (
+            <ProductCard key={product.id} product={product} />
+          ))}
 
           {/* Right Special Offer Luxury Card */}
-          <div className="lg:col-span-3 rounded-2xl bg-gradient-to-br from-[#0B0B0B] via-[#171717] to-[#242424] border border-[#C6A15B]/40 text-white p-6 flex flex-col justify-between relative overflow-hidden shadow-md min-h-[280px]">
+          <div className="rounded-2xl bg-gradient-to-br from-[#0B0B0B] via-[#171717] to-[#242424] border border-[#C6A15B]/40 text-white p-6 flex flex-col justify-between relative overflow-hidden shadow-md min-h-[300px]">
             <div className="relative z-10 space-y-2">
               <span className="text-xs font-bold uppercase tracking-wider text-[#D6AE69]">
                 Special Offer
@@ -239,13 +237,13 @@ export function HomeClient({
               <h3 className="text-2xl font-extrabold leading-tight">
                 Up to <span className="text-[#D6AE69]">30% OFF</span>
               </h3>
-              <p className="text-xs text-neutral-300">on Selected Instruments &amp; Gear</p>
+              <p className="text-xs sm:text-sm text-neutral-300">on Selected Instruments &amp; Gear</p>
             </div>
 
-            <div className="relative z-10 flex items-end justify-between gap-2 pt-4">
+            <div className="relative z-10 flex items-end justify-between gap-3 pt-4">
               <Link
                 href="/shop?offer=true"
-                className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#C6A15B] hover:bg-[#D6AE69] text-[#171717] text-xs font-extrabold transition-colors shrink-0"
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-[#C6A15B] hover:bg-[#D6AE69] text-[#171717] text-xs font-extrabold whitespace-nowrap transition-colors shrink-0"
               >
                 <span>Shop Now</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -253,7 +251,7 @@ export function HomeClient({
               <img
                 src="/images/products/electric-guitar.jpg"
                 alt="Special Offer Guitar"
-                className="w-24 h-24 object-contain rounded-xl bg-white/95 p-1.5 shadow-lg"
+                className="w-24 h-24 object-contain rounded-xl bg-white/95 p-1.5 shadow-lg shrink-0"
               />
             </div>
           </div>
@@ -262,8 +260,8 @@ export function HomeClient({
 
       {/* F. Special Offers Promo Grid */}
       {banners.length > 0 && (
-        <section className="max-w-7xl mx-auto px-4 py-6">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <section className="w-full max-w-[1800px] mx-auto px-3 sm:px-6 lg:px-10 py-6">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
             {banners.map((banner) => {
               const isGold = banner.theme === "gold";
               return (
@@ -313,7 +311,7 @@ export function HomeClient({
       )}
 
       {/* Best Sellers */}
-      <section className="max-w-7xl mx-auto px-4 py-7">
+      <section className="w-full max-w-[1800px] mx-auto px-3 sm:px-6 lg:px-10 py-7">
         <div className="flex items-center justify-between gap-4 mb-5">
           <div className="flex items-center gap-2.5">
             <span className="w-1 h-6 rounded-full bg-[#C6A15B]" />
@@ -329,7 +327,7 @@ export function HomeClient({
             <ArrowRight className="w-4 h-4" />
           </Link>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-5">
           {bestSellers.slice(0, 5).map((product) => (
             <ProductCard key={product.id} product={product} />
           ))}
@@ -337,7 +335,7 @@ export function HomeClient({
       </section>
 
       {/* New Arrivals */}
-      <section className="max-w-7xl mx-auto px-4 py-7">
+      <section className="w-full max-w-[1800px] mx-auto px-3 sm:px-6 lg:px-10 py-7">
         <div className="flex items-center justify-between gap-4 mb-5">
           <div className="flex items-center gap-2.5">
             <span className="w-1 h-6 rounded-full bg-[#D6AE69]" />
@@ -353,7 +351,7 @@ export function HomeClient({
             <ArrowRight className="w-4 h-4" />
           </Link>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-5">
           {newArrivals.slice(0, 5).map((product) => (
             <ProductCard key={product.id} product={product} />
           ))}
@@ -361,7 +359,7 @@ export function HomeClient({
       </section>
 
       {/* G. Trusted Brands */}
-      <section className="max-w-7xl mx-auto px-4 py-7">
+      <section className="w-full max-w-[1800px] mx-auto px-3 sm:px-6 lg:px-10 py-7">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-5">
           <div className="flex items-center gap-2.5">
             <span className="w-1 h-6 rounded-full bg-[#C6A15B]" />
@@ -374,7 +372,7 @@ export function HomeClient({
           </span>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-3">
+        <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-4">
           {brands.map((b) => (
             <Link
               key={b.id}
@@ -391,7 +389,7 @@ export function HomeClient({
 
       {/* H. Service Benefits Strip */}
       <section className="bg-white border-y border-[#E8E2D8] py-7 my-4">
-        <div className="max-w-7xl mx-auto px-4 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+        <div className="w-full max-w-[1800px] mx-auto px-3 sm:px-6 lg:px-10 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-5">
           {[
             { icon: ShieldCheck, title: "Authentic Products" },
             { icon: Truck, title: "Nationwide Delivery" },
@@ -417,7 +415,7 @@ export function HomeClient({
       </section>
 
       {/* I. Customer Reviews */}
-      <section className="max-w-7xl mx-auto px-4 pt-6 pb-14">
+      <section className="w-full max-w-[1800px] mx-auto px-3 sm:px-6 lg:px-10 pt-6 pb-14">
         <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
           <div className="flex items-center gap-2.5">
             <span className="w-1 h-6 rounded-full bg-[#C6A15B]" />

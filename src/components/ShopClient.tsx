@@ -427,7 +427,7 @@ function ShopClientInner({
   );
 
   return (
-    <div className="max-w-7xl mx-auto px-4 py-8">
+    <div className="w-full max-w-[1800px] mx-auto px-3 sm:px-6 lg:px-10 py-8">
       {/* Top Banner + Search + Sort */}
       <div className="bg-white border border-[#E8E2D8] rounded-2xl p-5 mb-6 shadow-xs flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4">
         <div>
@@ -486,7 +486,7 @@ function ShopClientInner({
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-5 gap-6 items-start">
         <aside
           className={`${
             mobileFiltersOpen ? "block" : "hidden"
@@ -495,7 +495,7 @@ function ShopClientInner({
           {sidebarContent}
         </aside>
 
-        <div className="lg:col-span-3 space-y-4">
+        <div className="lg:col-span-4 space-y-4">
           <div className="flex items-center justify-between text-xs text-[#777777]">
             <span>
               {loading
@@ -529,7 +529,7 @@ function ShopClientInner({
               </button>
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
               {products.map((product) => (
                 <ProductCard key={product.id} product={product} />
               ))}

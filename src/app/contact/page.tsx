@@ -61,7 +61,7 @@ export default function ContactPage() {
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 py-10 space-y-12">
+    <div className="w-full max-w-[1800px] mx-auto px-4 sm:px-6 lg:px-10 py-10 space-y-12">
       <div className="text-center max-w-2xl mx-auto space-y-2">
         <h1 className="text-3xl font-extrabold text-[#242424]">Customer Support &amp; Contact</h1>
         <p className="text-sm text-[#777777]">
@@ -74,21 +74,25 @@ export default function ContactPage() {
           <div className="bg-[#171717] text-white rounded-2xl p-6 space-y-5 border border-neutral-800">
             <h2 className="text-lg font-extrabold text-[#C6A15B]">Get in Touch</h2>
             <p className="text-xs text-neutral-300">
-              Placeholder contact details are shown below until live store details are updated in Admin Settings.
+              Reach MelodyMart directly by phone, WhatsApp, email, or our official social channels.
             </p>
             <div className="space-y-3 text-sm">
               <div className="flex items-start gap-3">
                 <Phone className="w-4 h-4 text-[#C6A15B] mt-1 shrink-0" />
                 <div>
-                  <p className="font-bold">Phone Support (Placeholder)</p>
-                  <p className="text-xs text-neutral-300">+880 1234-567890 (10 AM – 8 PM)</p>
+                  <p className="font-bold">Phone Support</p>
+                  <a href="tel:+8801882896989" className="text-xs text-neutral-300 hover:text-[#C6A15B]">
+                    +880 1882-896989 (01882896989)
+                  </a>
                 </div>
               </div>
               <div className="flex items-start gap-3">
                 <Mail className="w-4 h-4 text-[#C6A15B] mt-1 shrink-0" />
                 <div>
                   <p className="font-bold">Email</p>
-                  <p className="text-xs text-neutral-300">support@melodymart.example</p>
+                  <a href="mailto:hussainshakib629@gmail.com" className="text-xs text-neutral-300 hover:text-[#C6A15B] break-all">
+                    hussainshakib629@gmail.com
+                  </a>
                 </div>
               </div>
               <div className="flex items-start gap-3">
@@ -101,14 +105,41 @@ export default function ContactPage() {
             </div>
 
             <a
-              href="https://wa.me/8801234567890"
+              href="https://wa.me/8801882896989"
               target="_blank"
               rel="noreferrer"
               className="w-full h-11 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold inline-flex items-center justify-center gap-2 transition-colors"
             >
               <MessageCircle className="w-4 h-4" />
-              <span>WhatsApp Support (Placeholder)</span>
+              <span>WhatsApp Support (+880 1882-896989)</span>
             </a>
+
+            <div className="pt-2 border-t border-neutral-800 flex flex-wrap gap-2 text-xs">
+              <a
+                href="https://www.facebook.com/Hussain.Shakib.531"
+                target="_blank"
+                rel="noreferrer"
+                className="px-3 py-1.5 rounded-lg bg-[#1877F2] text-white font-semibold hover:opacity-90"
+              >
+                Facebook
+              </a>
+              <a
+                href="https://youtube.com/@mini_kids_animations?si=bsW0pnqIA2-6VlcR"
+                target="_blank"
+                rel="noreferrer"
+                className="px-3 py-1.5 rounded-lg bg-[#FF0000] text-white font-semibold hover:opacity-90"
+              >
+                YouTube
+              </a>
+              <a
+                href="https://www.facebook.com/Hussain.Shakib.531"
+                target="_blank"
+                rel="noreferrer"
+                className="px-3 py-1.5 rounded-lg bg-gradient-to-tr from-amber-500 via-pink-600 to-purple-600 text-white font-semibold hover:opacity-90"
+              >
+                Instagram
+              </a>
+            </div>
           </div>
         </div>
 

@@ -187,7 +187,7 @@ export function ProductDetailClient({
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 py-8 space-y-12">
+    <div className="w-full max-w-[1800px] mx-auto px-3 sm:px-6 lg:px-10 py-8 space-y-12">
       {/* Breadcrumb */}
       <nav className="flex items-center gap-1.5 text-xs text-[#777777] flex-wrap">
         <Link href="/" className="hover:text-[#C6A15B]">Home</Link>
