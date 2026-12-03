@@ -134,6 +134,7 @@ export function ProductsPanel({
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [modalError, setModalError] = useState<string | null>(null);
+  const [showAdvanced, setShowAdvanced] = useState(false);
 
   const filtered = products.filter((p) => {
     if (statusFilter !== "ALL" && p.status !== statusFilter) return false;
@@ -149,6 +150,7 @@ export function ProductsPanel({
 
   function openNew() {
     setModalError(null);
+    setShowAdvanced(false);
     setEditing({
       name: "",
       nameBn: "",
@@ -165,10 +167,10 @@ export function ProductsPanel({
       lowStockThreshold: 5,
       shortDescription: "",
       description: "",
-      specsJson: JSON.stringify([{ key: "Material", value: "Spruce / Mahogany" }], null, 2),
+      specsJson: "[]",
       warrantyInfo: "1 Year Brand / Store Service Warranty",
       deliveryInfo: "2-4 business days across Bangladesh",
-      weightGrams: 2500,
+      weightGrams: null,
       dimensions: "",
       tags: "",
       seoTitle: "",
@@ -185,6 +187,7 @@ export function ProductsPanel({
 
   function openEdit(p: AdminProduct) {
     setModalError(null);
+    setShowAdvanced(false);
     setEditing({ ...p });
     setImageUrls(p.images?.map((i) => i.url) || ["/images/products/acoustic-guitar.jpg"]);
     setVariants(p.variants ? p.variants.map((v) => ({ ...v })) : []);
@@ -344,26 +347,16 @@ export function ProductsPanel({
               </div>
             )}
 
-            <div className="grid sm:grid-cols-3 gap-3">
+            <div className="grid sm:grid-cols-2 gap-3">
               <div className="sm:col-span-2">
                 <label className="text-xs font-semibold text-[#242424]">Product Name *</label>
-                <input required value={editing.name || ""} onChange={(e) => setEditing({ ...editing, name: e.target.value })} className={INPUT_CLS} />
-              </div>
-              <div>
-                <label className="text-xs font-semibold text-[#242424]">Bengali Name (Optional)</label>
-                <input value={editing.nameBn || ""} onChange={(e) => setEditing({ ...editing, nameBn: e.target.value })} className={INPUT_CLS} />
-              </div>
-              <div>
-                <label className="text-xs font-semibold text-[#242424]">SKU *</label>
-                <input required value={editing.sku || ""} onChange={(e) => setEditing({ ...editing, sku: e.target.value })} className={INPUT_CLS} />
-              </div>
-              <div>
-                <label className="text-xs font-semibold text-[#242424]">Model Number *</label>
-                <input required value={editing.modelNumber || ""} onChange={(e) => setEditing({ ...editing, modelNumber: e.target.value })} className={INPUT_CLS} />
-              </div>
-              <div>
-                <label className="text-xs font-semibold text-[#242424]">Barcode (Optional)</label>
-                <input value={editing.barcode || ""} onChange={(e) => setEditing({ ...editing, barcode: e.target.value })} className={INPUT_CLS} />
+                <input
+                  required
+                  placeholder="e.g. Yamaha F310 Acoustic Guitar"
+                  value={editing.name || ""}
+                  onChange={(e) => setEditing({ ...editing, name: e.target.value })}
+                  className={INPUT_CLS}
+                />
               </div>
               <div>
                 <label className="text-xs font-semibold text-[#242424]">Brand *</label>
@@ -381,81 +374,41 @@ export function ProductsPanel({
                   ))}
                 </select>
               </div>
+            </div>
+
+            {/* Pricing & Stock */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-[#F7F4ED] p-3.5 rounded-xl border border-[#E8E2D8]">
               <div>
-                <label className="text-xs font-semibold text-[#242424]">Status</label>
+                <label className="text-xs font-semibold">Price (BDT) *</label>
+                <input type="number" required min={1} value={editing.priceBdt || ""} placeholder="15000" onChange={(e) => setEditing({ ...editing, priceBdt: Number(e.target.value) })} className={INPUT_CLS} />
+              </div>
+              <div>
+                <label className="text-xs font-semibold">Old Price (Optional)</label>
+                <input type="number" value={editing.originalPriceBdt ?? ""} placeholder="18000" onChange={(e) => setEditing({ ...editing, originalPriceBdt: e.target.value ? Number(e.target.value) : null })} className={INPUT_CLS} />
+              </div>
+              <div>
+                <label className="text-xs font-semibold">Stock Qty</label>
+                <input type="number" min={0} value={editing.stock ?? 10} onChange={(e) => setEditing({ ...editing, stock: Number(e.target.value) })} className={INPUT_CLS} />
+              </div>
+              <div>
+                <label className="text-xs font-semibold">Status</label>
                 <select value={editing.status || "PUBLISHED"} onChange={(e) => setEditing({ ...editing, status: e.target.value })} className={INPUT_CLS}>
                   <option value="PUBLISHED">Published</option>
-                  <option value="DRAFT">Draft (Unpublished)</option>
+                  <option value="DRAFT">Draft</option>
                 </select>
               </div>
             </div>
 
-            {/* Pricing & Inventory */}
-            <div className="grid sm:grid-cols-5 gap-3 bg-[#F7F4ED] p-3 rounded-xl border border-[#E8E2D8]">
-              <div>
-                <label className="text-xs font-semibold">Sale / Current (BDT) *</label>
-                <input type="number" required min={1} value={editing.priceBdt || 0} onChange={(e) => setEditing({ ...editing, priceBdt: Number(e.target.value) })} className={INPUT_CLS} />
-              </div>
-              <div>
-                <label className="text-xs font-semibold">Compare-at / Regular</label>
-                <input type="number" value={editing.originalPriceBdt ?? ""} onChange={(e) => setEditing({ ...editing, originalPriceBdt: e.target.value ? Number(e.target.value) : null })} className={INPUT_CLS} />
-              </div>
-              <div>
-                <label className="text-xs font-semibold">Cost Price (Admin)</label>
-                <input type="number" value={editing.costPriceBdt ?? ""} onChange={(e) => setEditing({ ...editing, costPriceBdt: e.target.value ? Number(e.target.value) : null })} className={INPUT_CLS} />
-              </div>
-              <div>
-                <label className="text-xs font-semibold">Stock Qty</label>
-                <input type="number" min={0} value={editing.stock ?? 0} onChange={(e) => setEditing({ ...editing, stock: Number(e.target.value) })} className={INPUT_CLS} />
-              </div>
-              <div>
-                <label className="text-xs font-semibold">Low Stock Alert</label>
-                <input type="number" min={1} value={editing.lowStockThreshold ?? 5} onChange={(e) => setEditing({ ...editing, lowStockThreshold: Number(e.target.value) })} className={INPUT_CLS} />
-              </div>
-            </div>
-
-            {/* Descriptions & Metadata */}
-            <div className="grid sm:grid-cols-2 gap-3">
-              <div>
-                <label className="text-xs font-semibold">Short Description</label>
-                <input value={editing.shortDescription || ""} onChange={(e) => setEditing({ ...editing, shortDescription: e.target.value })} className={INPUT_CLS} />
-              </div>
-              <div>
-                <label className="text-xs font-semibold">Tags (comma separated)</label>
-                <input value={editing.tags || ""} onChange={(e) => setEditing({ ...editing, tags: e.target.value })} className={INPUT_CLS} />
-              </div>
-              <div className="sm:col-span-2">
-                <label className="text-xs font-semibold">Full Description *</label>
-                <textarea rows={3} required value={editing.description || ""} onChange={(e) => setEditing({ ...editing, description: e.target.value })} className={INPUT_CLS} />
-              </div>
-              <div>
-                <label className="text-xs font-semibold">Warranty Info</label>
-                <input value={editing.warrantyInfo || ""} onChange={(e) => setEditing({ ...editing, warrantyInfo: e.target.value })} className={INPUT_CLS} />
-              </div>
-              <div>
-                <label className="text-xs font-semibold">Delivery Info</label>
-                <input value={editing.deliveryInfo || ""} onChange={(e) => setEditing({ ...editing, deliveryInfo: e.target.value })} className={INPUT_CLS} />
-              </div>
-              <div>
-                <label className="text-xs font-semibold">Weight (Grams)</label>
-                <input type="number" value={editing.weightGrams ?? ""} onChange={(e) => setEditing({ ...editing, weightGrams: e.target.value ? Number(e.target.value) : null })} className={INPUT_CLS} />
-              </div>
-              <div>
-                <label className="text-xs font-semibold">Dimensions (e.g. 102x38x10 cm)</label>
-                <input value={editing.dimensions || ""} onChange={(e) => setEditing({ ...editing, dimensions: e.target.value })} className={INPUT_CLS} />
-              </div>
-              <div>
-                <label className="text-xs font-semibold">SEO Title</label>
-                <input value={editing.seoTitle || ""} onChange={(e) => setEditing({ ...editing, seoTitle: e.target.value })} className={INPUT_CLS} />
-              </div>
-              <div>
-                <label className="text-xs font-semibold">SEO Description</label>
-                <input value={editing.seoDescription || ""} onChange={(e) => setEditing({ ...editing, seoDescription: e.target.value })} className={INPUT_CLS} />
-              </div>
-              <div className="sm:col-span-2">
-                <label className="text-xs font-semibold">Specifications JSON (array of {`{key, value}`})</label>
-                <textarea rows={3} value={editing.specsJson || "[]"} onChange={(e) => setEditing({ ...editing, specsJson: e.target.value })} className={`${INPUT_CLS} font-mono text-xs`} />
-              </div>
+            {/* Description */}
+            <div>
+              <label className="text-xs font-semibold text-[#242424]">Description (Optional)</label>
+              <textarea
+                rows={2}
+                placeholder="Short product details..."
+                value={editing.description || ""}
+                onChange={(e) => setEditing({ ...editing, description: e.target.value })}
+                className={INPUT_CLS}
+              />
             </div>
 
             {/* Flags */}
@@ -464,7 +417,7 @@ export function ProductsPanel({
                 { key: "isFeatured", label: "Featured" },
                 { key: "isBestSeller", label: "Best Seller" },
                 { key: "isNewArrival", label: "New Arrival" },
-                { key: "isOffer", label: "Special Offer / On Sale" },
+                { key: "isOffer", label: "On Sale" },
               ].map((flag) => (
                 <label key={flag.key} className="flex items-center gap-1.5 cursor-pointer">
                   <input
@@ -477,18 +430,18 @@ export function ProductsPanel({
               ))}
             </div>
 
-            {/* Multi-Image Manager */}
+            {/* Images */}
             <div className="space-y-2 border-t border-[#E8E2D8] pt-3">
               <div className="flex items-center justify-between">
-                <label className="text-xs font-bold text-[#171717]">Product Images (First image = Main Primary)</label>
-                <label className={`${BTN_OUTLINE} cursor-pointer inline-flex items-center gap-1.5`}>
-                  <Upload className="w-3.5 h-3.5" /> {uploading ? "Compressing & Uploading..." : "Upload Files"}
+                <label className="text-xs font-bold text-[#171717]">Product Image(s)</label>
+                <label className={`${BTN_GOLD} cursor-pointer inline-flex items-center gap-1.5`}>
+                  <Upload className="w-3.5 h-3.5" /> {uploading ? "Uploading..." : "Upload Image"}
                   <input type="file" multiple accept="image/*" onChange={handleFileUpload} className="hidden" disabled={uploading} />
                 </label>
               </div>
               <div className="flex gap-2">
                 <input
-                  placeholder="Or paste external image URL / /images/products/..."
+                  placeholder="Or paste image URL (optional)"
                   value={newImgUrl}
                   onChange={(e) => setNewImgUrl(e.target.value)}
                   className={INPUT_CLS}
@@ -511,7 +464,7 @@ export function ProductsPanel({
                   <div key={`${url}-${idx}`} className="relative border border-[#E8E2D8] rounded-lg p-1.5 bg-[#F7F4ED] flex items-center gap-2">
                     <img src={url} alt="" className="w-10 h-10 object-contain rounded bg-white" />
                     <div className="text-[10px]">
-                      <p className="font-bold">{idx === 0 ? "Primary" : `Image ${idx + 1}`}</p>
+                      <p className="font-bold">{idx === 0 ? "Main" : `#${idx + 1}`}</p>
                       {idx > 0 && (
                         <button
                           type="button"
@@ -538,38 +491,81 @@ export function ProductsPanel({
               </div>
             </div>
 
-            {/* Variants Manager */}
-            <div className="space-y-2 border-t border-[#E8E2D8] pt-3">
-              <div className="flex items-center justify-between">
-                <label className="text-xs font-bold text-[#171717]">Product Variants (Color / Size / Key Count / Connector)</label>
-                <button
-                  type="button"
-                  className={BTN_OUTLINE}
-                  onClick={() =>
-                    setVariants([
-                      ...variants,
-                      {
-                        name: "Natural Gloss",
-                        sku: `${editing.sku || "MM"}-VAR-${variants.length + 1}`,
-                        priceBdt: editing.priceBdt || 0,
-                        stock: 5,
-                        attributesJson: JSON.stringify({ Color: "Natural" }),
-                      },
-                    ])
-                  }
-                >
-                  + Add Variant
-                </button>
-              </div>
-              {variants.map((v, idx) => (
-                <div key={idx} className="grid grid-cols-2 sm:grid-cols-5 gap-2 bg-[#F7F4ED] p-2 rounded-lg">
-                  <input placeholder="Variant Name" value={v.name} onChange={(e) => { const n = [...variants]; n[idx].name = e.target.value; setVariants(n); }} className={INPUT_CLS} />
-                  <input placeholder="Variant SKU" value={v.sku} onChange={(e) => { const n = [...variants]; n[idx].sku = e.target.value; setVariants(n); }} className={INPUT_CLS} />
-                  <input type="number" placeholder="Price BDT" value={v.priceBdt} onChange={(e) => { const n = [...variants]; n[idx].priceBdt = Number(e.target.value); setVariants(n); }} className={INPUT_CLS} />
-                  <input type="number" placeholder="Stock" value={v.stock} onChange={(e) => { const n = [...variants]; n[idx].stock = Number(e.target.value); setVariants(n); }} className={INPUT_CLS} />
-                  <button type="button" onClick={() => setVariants(variants.filter((_, i) => i !== idx))} className="text-xs text-rose-600 font-semibold">Remove</button>
+            {/* Optional Advanced Toggle */}
+            <div className="border-t border-[#E8E2D8] pt-3">
+              <button
+                type="button"
+                onClick={() => setShowAdvanced((v) => !v)}
+                className="text-xs font-bold text-[#777777] hover:text-[#171717] underline cursor-pointer"
+              >
+                {showAdvanced
+                  ? "− Hide Optional Details"
+                  : "+ Optional Details (SKU, Model, Warranty, Variants, SEO)"}
+              </button>
+
+              {showAdvanced && (
+                <div className="mt-3 space-y-3 bg-[#FAF8F4] p-3.5 rounded-xl border border-[#E8E2D8]">
+                  <div className="grid sm:grid-cols-3 gap-3">
+                    <div>
+                      <label className="text-xs font-semibold">SKU (auto if blank)</label>
+                      <input value={editing.sku || ""} onChange={(e) => setEditing({ ...editing, sku: e.target.value })} className={INPUT_CLS} />
+                    </div>
+                    <div>
+                      <label className="text-xs font-semibold">Model Number</label>
+                      <input value={editing.modelNumber || ""} onChange={(e) => setEditing({ ...editing, modelNumber: e.target.value })} className={INPUT_CLS} />
+                    </div>
+                    <div>
+                      <label className="text-xs font-semibold">Bengali Name</label>
+                      <input value={editing.nameBn || ""} onChange={(e) => setEditing({ ...editing, nameBn: e.target.value })} className={INPUT_CLS} />
+                    </div>
+                    <div>
+                      <label className="text-xs font-semibold">Warranty</label>
+                      <input value={editing.warrantyInfo || ""} onChange={(e) => setEditing({ ...editing, warrantyInfo: e.target.value })} className={INPUT_CLS} />
+                    </div>
+                    <div>
+                      <label className="text-xs font-semibold">Cost Price (Admin)</label>
+                      <input type="number" value={editing.costPriceBdt ?? ""} onChange={(e) => setEditing({ ...editing, costPriceBdt: e.target.value ? Number(e.target.value) : null })} className={INPUT_CLS} />
+                    </div>
+                    <div>
+                      <label className="text-xs font-semibold">Barcode / Tags</label>
+                      <input value={editing.tags || ""} onChange={(e) => setEditing({ ...editing, tags: e.target.value })} className={INPUT_CLS} />
+                    </div>
+                  </div>
+
+                  <div className="space-y-2 pt-2 border-t border-[#E8E2D8]">
+                    <div className="flex items-center justify-between">
+                      <label className="text-xs font-bold text-[#171717]">Variants (Color / Size / Model)</label>
+                      <button
+                        type="button"
+                        className={BTN_OUTLINE}
+                        onClick={() =>
+                          setVariants([
+                            ...variants,
+                            {
+                              name: "Natural Gloss",
+                              sku: `${editing.sku || "MM"}-VAR-${variants.length + 1}`,
+                              priceBdt: editing.priceBdt || 0,
+                              stock: 5,
+                              attributesJson: JSON.stringify({ Color: "Natural" }),
+                            },
+                          ])
+                        }
+                      >
+                        + Add Variant
+                      </button>
+                    </div>
+                    {variants.map((v, idx) => (
+                      <div key={idx} className="grid grid-cols-2 sm:grid-cols-5 gap-2 bg-white p-2 rounded-lg border border-[#E8E2D8]">
+                        <input placeholder="Variant Name" value={v.name} onChange={(e) => { const n = [...variants]; n[idx].name = e.target.value; setVariants(n); }} className={INPUT_CLS} />
+                        <input placeholder="Variant SKU" value={v.sku} onChange={(e) => { const n = [...variants]; n[idx].sku = e.target.value; setVariants(n); }} className={INPUT_CLS} />
+                        <input type="number" placeholder="Price BDT" value={v.priceBdt} onChange={(e) => { const n = [...variants]; n[idx].priceBdt = Number(e.target.value); setVariants(n); }} className={INPUT_CLS} />
+                        <input type="number" placeholder="Stock" value={v.stock} onChange={(e) => { const n = [...variants]; n[idx].stock = Number(e.target.value); setVariants(n); }} className={INPUT_CLS} />
+                        <button type="button" onClick={() => setVariants(variants.filter((_, i) => i !== idx))} className="text-xs text-rose-600 font-semibold">Remove</button>
+                      </div>
+                    ))}
+                  </div>
                 </div>
-              ))}
+              )}
             </div>
 
             <div className="flex justify-end gap-2 border-t border-[#E8E2D8] pt-4">

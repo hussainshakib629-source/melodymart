@@ -86,15 +86,16 @@ export async function POST(request: Request) {
     }
 
     const name = String(body.name || "").trim();
-    const sku = String(body.sku || "").trim().toUpperCase();
-    const modelNumber = String(body.modelNumber || "").trim();
+    const rawSku = String(body.sku || "").trim().toUpperCase();
+    const sku = rawSku || `MM-${Date.now().toString().slice(-6)}`;
+    const modelNumber = String(body.modelNumber || "").trim() || sku;
     const brandId = String(body.brandId || "");
     const categoryId = String(body.categoryId || "");
     const priceBdt = Math.max(0, Math.round(Number(body.priceBdt || 0)));
 
-    if (!name || !sku || !modelNumber || !brandId || !categoryId || priceBdt <= 0) {
+    if (!name || !brandId || !categoryId || priceBdt <= 0) {
       return NextResponse.json(
-        { error: "Name, SKU, model number, brand, category, and positive price are required." },
+        { error: "Product name, brand, category, and positive price are required." },
         { status: 400 }
       );
     }
