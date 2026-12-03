@@ -28,7 +28,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${plusJakarta.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-[#F5F7FA] text-[#1C2430]">
+      <body className="min-h-full flex flex-col bg-[#F7F4ED] text-[#242424]">
         <StoreProvider>
           <StorefrontChrome>{children}</StorefrontChrome>
         </StoreProvider>

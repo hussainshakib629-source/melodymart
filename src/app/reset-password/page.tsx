@@ -30,9 +30,8 @@ function ResetPasswordForm() {
         body: JSON.stringify({ token, password }),
       });
       const data = await res.json();
-      if (!res.ok) {
-        setError(data.error || "Reset failed.");
-      } else {
+      if (!res.ok) setError(data.error || "Reset failed.");
+      else {
         setDone(true);
         setTimeout(() => router.push("/login"), 1500);
       }
@@ -43,8 +42,8 @@ function ResetPasswordForm() {
 
   return (
     <div className="max-w-md mx-auto px-4 py-12">
-      <div className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-xs space-y-5">
-        <h1 className="text-2xl font-extrabold text-[#101827] text-center">Reset Password</h1>
+      <div className="bg-white border border-[#E8E2D8] rounded-2xl p-6 sm:p-8 shadow-xs space-y-5">
+        <h1 className="text-2xl font-extrabold text-[#242424] text-center">Reset Password</h1>
         {error && (
           <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs">
             {error}
@@ -57,7 +56,7 @@ function ResetPasswordForm() {
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="relative">
-              <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <Lock className="w-4 h-4 text-[#777777] absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="password"
                 required
@@ -65,11 +64,11 @@ function ResetPasswordForm() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="New password (min 8 chars)"
-                className="w-full h-11 pl-9 pr-3 rounded-xl border border-slate-300 text-sm"
+                className="w-full h-11 pl-9 pr-3 rounded-xl border border-[#E8E2D8] text-sm"
               />
             </div>
             <div className="relative">
-              <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <Lock className="w-4 h-4 text-[#777777] absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="password"
                 required
@@ -77,20 +76,20 @@ function ResetPasswordForm() {
                 value={confirm}
                 onChange={(e) => setConfirm(e.target.value)}
                 placeholder="Confirm new password"
-                className="w-full h-11 pl-9 pr-3 rounded-xl border border-slate-300 text-sm"
+                className="w-full h-11 pl-9 pr-3 rounded-xl border border-[#E8E2D8] text-sm"
               />
             </div>
             <button
               type="submit"
               disabled={loading || !token}
-              className="w-full h-11 rounded-xl bg-[#101827] hover:bg-[#3867FF] disabled:bg-slate-300 text-white text-sm font-bold cursor-pointer"
+              className="w-full h-11 rounded-xl bg-[#C6A15B] hover:bg-[#D6AE69] disabled:bg-neutral-300 text-[#171717] text-sm font-extrabold cursor-pointer"
             >
               {loading ? "Updating..." : "Reset Password"}
             </button>
           </form>
         )}
         <div className="text-center">
-          <Link href="/login" className="text-xs font-semibold text-[#3867FF] hover:underline">
+          <Link href="/login" className="text-xs font-semibold text-[#C6A15B] hover:underline">
             Back to Login
           </Link>
         </div>

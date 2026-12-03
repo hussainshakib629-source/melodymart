@@ -183,7 +183,12 @@ export async function formatCartResponse(
     }
   }
 
-  const deliveryFeeBdt = computeDeliveryFee(district, Math.max(0, subtotalBdt - discountBdt));
+  const zones = await prisma.shippingZone.findMany({ where: { isActive: true } });
+  const deliveryFeeBdt = computeDeliveryFee(
+    district,
+    Math.max(0, subtotalBdt - discountBdt),
+    zones
+  );
   const totalBdt = Math.max(0, subtotalBdt - discountBdt + deliveryFeeBdt);
 
   return {

@@ -1,21 +1,26 @@
 @import "tailwindcss";
 
 :root {
-  --mm-navy: #101827;
-  --mm-navy-soft: #1a2438;
-  --mm-blue: #3867ff;
-  --mm-gold: #f5b942;
-  --mm-bg: #f5f7fa;
-  --mm-text: #1c2430;
+  --mm-black: #171717;
+  --mm-black-deep: #0b0b0b;
+  --mm-gold: #c6a15b;
+  --mm-gold-warm: #d6ae69;
+  --mm-ivory: #f7f4ed;
+  --mm-white: #ffffff;
+  --mm-charcoal: #242424;
+  --mm-muted: #777777;
+  --mm-border: #e8e2d8;
 }
 
 @theme inline {
-  --color-navy: var(--mm-navy);
-  --color-navy-soft: var(--mm-navy-soft);
-  --color-electric: var(--mm-blue);
+  --color-obsidian: var(--mm-black);
+  --color-obsidian-deep: var(--mm-black-deep);
   --color-gold: var(--mm-gold);
-  --color-surface: var(--mm-bg);
-  --color-ink: var(--mm-text);
+  --color-gold-warm: var(--mm-gold-warm);
+  --color-ivory: var(--mm-ivory);
+  --color-charcoal: var(--mm-charcoal);
+  --color-muted: var(--mm-muted);
+  --color-sand: var(--mm-border);
   --font-sans: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 }
@@ -25,8 +30,8 @@ html {
 }
 
 body {
-  background-color: #f5f7fa;
-  color: #1c2430;
+  background-color: #f7f4ed;
+  color: #242424;
   font-family: var(--font-plus-jakarta), system-ui, -apple-system, sans-serif;
   -webkit-font-smoothing: antialiased;
 }

@@ -31,20 +31,20 @@ export default function CartPage() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 py-8">
-      <h1 className="text-2xl sm:text-3xl font-extrabold text-[#101827] mb-6">
+      <h1 className="text-2xl sm:text-3xl font-extrabold text-[#242424] mb-6">
         Shopping Cart
       </h1>
 
       {cart.items.length === 0 ? (
-        <div className="bg-white border border-slate-200 rounded-2xl p-12 text-center shadow-xs space-y-4">
-          <ShoppingBag className="w-14 h-14 text-slate-300 mx-auto" />
-          <h2 className="text-xl font-bold text-[#101827]">Your shopping cart is empty</h2>
-          <p className="text-sm text-slate-500 max-w-md mx-auto">
+        <div className="bg-white border border-[#E8E2D8] rounded-2xl p-12 text-center shadow-xs space-y-4">
+          <ShoppingBag className="w-14 h-14 text-neutral-300 mx-auto" />
+          <h2 className="text-xl font-bold text-[#242424]">Your shopping cart is empty</h2>
+          <p className="text-sm text-[#777777] max-w-md mx-auto">
             Browse our collection of guitars, keyboards, drums, microphones, and studio gear.
           </p>
           <Link
             href="/shop"
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#101827] hover:bg-[#3867FF] text-white text-sm font-bold transition-colors"
+            className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#C6A15B] hover:bg-[#D6AE69] text-[#171717] text-sm font-bold transition-colors"
           >
             <span>Continue Shopping</span>
             <ArrowRight className="w-4 h-4" />
@@ -52,13 +52,12 @@ export default function CartPage() {
         </div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
-          {/* Items List */}
-          <div className="lg:col-span-2 bg-white border border-slate-200 rounded-2xl shadow-xs overflow-hidden divide-y divide-slate-200">
+          <div className="lg:col-span-2 bg-white border border-[#E8E2D8] rounded-2xl shadow-xs overflow-hidden divide-y divide-[#E8E2D8]">
             {cart.items.map((item) => (
               <div key={item.id} className="p-4 sm:p-5 flex flex-col sm:flex-row gap-4 items-start sm:items-center">
                 <Link
                   href={`/products/${item.slug}`}
-                  className="w-24 h-24 rounded-xl border border-slate-200 bg-white p-2 flex items-center justify-center shrink-0"
+                  className="w-24 h-24 rounded-xl border border-[#E8E2D8] bg-white p-2 flex items-center justify-center shrink-0"
                 >
                   <img
                     src={item.imageUrl}
@@ -68,25 +67,26 @@ export default function CartPage() {
                 </Link>
 
                 <div className="flex-1 min-w-0">
-                  <p className="text-xs font-semibold text-[#3867FF] uppercase">{item.brand}</p>
+                  <p className="text-xs font-bold text-[#C6A15B] uppercase">{item.brand}</p>
                   <Link
                     href={`/products/${item.slug}`}
-                    className="font-bold text-base text-[#101827] hover:text-[#3867FF] line-clamp-1"
+                    className="font-bold text-base text-[#242424] hover:text-[#C6A15B] line-clamp-1"
                   >
                     {item.name}
                   </Link>
-                  <p className="text-xs text-slate-400 font-mono mt-0.5">SKU: {item.sku}</p>
-                  <p className="text-sm font-bold text-[#101827] mt-1.5">
-                    {formatBdt(item.priceBdt)} <span className="text-xs font-normal text-slate-500">each</span>
+                  <p className="text-xs text-[#777777] font-mono mt-0.5">SKU: {item.sku}</p>
+                  <p className="text-sm font-bold text-[#171717] mt-1.5">
+                    {formatBdt(item.priceBdt)}{" "}
+                    <span className="text-xs font-normal text-[#777777]">each</span>
                   </p>
                 </div>
 
                 <div className="flex items-center gap-4 self-end sm:self-center">
-                  <div className="inline-flex items-center border border-slate-300 rounded-xl bg-white">
+                  <div className="inline-flex items-center border border-[#E8E2D8] rounded-xl bg-[#F7F4ED]">
                     <button
                       type="button"
                       onClick={() => updateCartQuantity(item.productId, item.quantity - 1)}
-                      className="p-2 hover:bg-slate-100 cursor-pointer"
+                      className="p-2 hover:bg-[#E8E2D8] cursor-pointer"
                       aria-label="Decrease quantity"
                     >
                       <Minus className="w-3.5 h-3.5" />
@@ -95,7 +95,7 @@ export default function CartPage() {
                     <button
                       type="button"
                       onClick={() => updateCartQuantity(item.productId, item.quantity + 1)}
-                      className="p-2 hover:bg-slate-100 cursor-pointer"
+                      className="p-2 hover:bg-[#E8E2D8] cursor-pointer"
                       aria-label="Increase quantity"
                     >
                       <Plus className="w-3.5 h-3.5" />
@@ -103,7 +103,7 @@ export default function CartPage() {
                   </div>
 
                   <div className="text-right min-w-[90px]">
-                    <p className="text-sm font-extrabold text-[#101827]">
+                    <p className="text-sm font-extrabold text-[#171717]">
                       {formatBdt(item.lineTotalBdt)}
                     </p>
                   </div>
@@ -111,7 +111,7 @@ export default function CartPage() {
                   <button
                     type="button"
                     onClick={() => removeFromCart(item.productId)}
-                    className="p-2 text-slate-400 hover:text-red-600 cursor-pointer"
+                    className="p-2 text-neutral-400 hover:text-red-600 cursor-pointer"
                     aria-label="Remove item"
                   >
                     <Trash2 className="w-4 h-4" />
@@ -121,14 +121,12 @@ export default function CartPage() {
             ))}
           </div>
 
-          {/* Summary Sidebar */}
-          <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-xs space-y-5 sticky top-28">
-            <h2 className="text-lg font-extrabold text-[#101827]">Order Summary</h2>
+          <div className="bg-white border border-[#E8E2D8] rounded-2xl p-6 shadow-xs space-y-5 sticky top-32">
+            <h2 className="text-lg font-extrabold text-[#242424]">Order Summary</h2>
 
-            {/* Coupon Box */}
             <form onSubmit={handleCouponSubmit} className="space-y-2">
-              <label className="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
-                <Tag className="w-3.5 h-3.5 text-[#3867FF]" />
+              <label className="text-xs font-bold uppercase tracking-wider text-[#777777] flex items-center gap-1.5">
+                <Tag className="w-3.5 h-3.5 text-[#C6A15B]" />
                 <span>Discount Coupon</span>
               </label>
               <div className="flex gap-2">
@@ -137,12 +135,12 @@ export default function CartPage() {
                   value={couponInput}
                   onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
                   placeholder="e.g. MELODY10"
-                  className="flex-1 h-10 px-3 rounded-xl border border-slate-300 text-sm uppercase"
+                  className="flex-1 h-10 px-3 rounded-xl border border-[#E8E2D8] text-sm uppercase"
                 />
                 <button
                   type="submit"
                   disabled={applying}
-                  className="h-10 px-4 rounded-xl bg-[#101827] hover:bg-[#3867FF] text-white text-xs font-bold cursor-pointer"
+                  className="h-10 px-4 rounded-xl bg-[#171717] hover:bg-[#242424] text-[#C6A15B] text-xs font-bold cursor-pointer"
                 >
                   {applying ? "..." : "Apply"}
                 </button>
@@ -155,17 +153,17 @@ export default function CartPage() {
                   </button>
                 </div>
               )}
-              <p className="text-[11px] text-slate-400">
-                Demo codes: <code className="text-slate-600">MELODY10</code>,{" "}
-                <code className="text-slate-600">DHAKA500</code>,{" "}
-                <code className="text-slate-600">WELCOME250</code>
+              <p className="text-[11px] text-[#777777]">
+                Demo codes: <code className="text-[#242424]">MELODY10</code>,{" "}
+                <code className="text-[#242424]">DHAKA500</code>,{" "}
+                <code className="text-[#242424]">WELCOME250</code>
               </p>
             </form>
 
-            <div className="border-t border-slate-200 pt-4 space-y-2.5 text-sm">
+            <div className="border-t border-[#E8E2D8] pt-4 space-y-2.5 text-sm">
               <div className="flex justify-between">
-                <span className="text-slate-600">Subtotal ({cart.itemCount} items)</span>
-                <span className="font-bold text-[#101827]">{formatBdt(cart.subtotalBdt)}</span>
+                <span className="text-[#777777]">Subtotal ({cart.itemCount} items)</span>
+                <span className="font-bold text-[#242424]">{formatBdt(cart.subtotalBdt)}</span>
               </div>
               {cart.discountBdt > 0 && (
                 <div className="flex justify-between text-emerald-700">
@@ -174,27 +172,27 @@ export default function CartPage() {
                 </div>
               )}
               <div className="flex justify-between">
-                <span className="text-slate-600">Estimated Delivery (Dhaka)</span>
-                <span className="font-semibold text-[#101827]">
+                <span className="text-[#777777]">Estimated Delivery (Dhaka)</span>
+                <span className="font-semibold text-[#242424]">
                   {cart.deliveryFeeBdt === 0 ? "FREE" : formatBdt(cart.deliveryFeeBdt)}
                 </span>
               </div>
-              <div className="border-t border-slate-200 pt-3 flex justify-between text-base">
-                <span className="font-extrabold text-[#101827]">Total</span>
-                <span className="font-extrabold text-[#101827]">{formatBdt(cart.totalBdt)}</span>
+              <div className="border-t border-[#E8E2D8] pt-3 flex justify-between text-base">
+                <span className="font-extrabold text-[#242424]">Total</span>
+                <span className="font-extrabold text-[#171717]">{formatBdt(cart.totalBdt)}</span>
               </div>
             </div>
 
-            <div className="p-3 rounded-xl bg-blue-50 border border-blue-100 text-xs text-blue-900 flex items-start gap-2">
-              <Truck className="w-4 h-4 text-[#3867FF] shrink-0 mt-0.5" />
+            <div className="p-3 rounded-xl bg-[#F7F4ED] border border-[#E8E2D8] text-xs text-[#242424] flex items-start gap-2">
+              <Truck className="w-4 h-4 text-[#C6A15B] shrink-0 mt-0.5" />
               <span>
-                Free delivery across Bangladesh on orders over {formatBdt(FREE_SHIPPING_THRESHOLD_BDT)}. Standard Dhaka ৳80 / Nationwide ৳150.
+                Free delivery across Bangladesh on orders over {formatBdt(FREE_SHIPPING_THRESHOLD_BDT)}.
               </span>
             </div>
 
             <Link
               href="/checkout"
-              className="w-full h-12 rounded-xl bg-[#F5B942] hover:bg-[#eab035] text-[#101827] font-extrabold text-sm inline-flex items-center justify-center gap-2 shadow-sm transition-colors"
+              className="w-full h-12 rounded-xl bg-[#C6A15B] hover:bg-[#D6AE69] text-[#171717] font-extrabold text-sm inline-flex items-center justify-center gap-2 shadow-sm transition-colors"
             >
               <span>Proceed to Checkout</span>
               <ArrowRight className="w-4 h-4" />
@@ -202,7 +200,7 @@ export default function CartPage() {
 
             <Link
               href="/shop"
-              className="block text-center text-xs font-semibold text-[#3867FF] hover:underline"
+              className="block text-center text-xs font-semibold text-[#C6A15B] hover:underline"
             >
               Continue Shopping
             </Link>

@@ -21,6 +21,12 @@ export async function POST(request: Request) {
     if (!user) {
       return NextResponse.json({ error: "Invalid email or password." }, { status: 401 });
     }
+    if (user.isBlocked) {
+      return NextResponse.json(
+        { error: "Your account has been suspended. Please contact MelodyMart Support." },
+        { status: 403 }
+      );
+    }
 
     const matches = await bcrypt.compare(password, user.passwordHash);
     if (!matches) {

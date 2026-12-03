@@ -13,7 +13,12 @@ import {
 } from "lucide-react";
 import { useStore } from "@/components/StoreProvider";
 import { BANGLADESH_DISTRICTS, DHAKA_AREAS } from "@/lib/bd-locations";
-import { computeDeliveryFee, formatBdt, PAYMENT_METHOD_LABELS } from "@/lib/format";
+import {
+  computeDeliveryFee,
+  formatBdt,
+  PAYMENT_METHOD_LABELS,
+  type ShippingZoneLike,
+} from "@/lib/format";
 
 interface SavedAddress {
   id: string;
@@ -69,12 +74,24 @@ export default function CheckoutPage() {
   const [cityArea, setCityArea] = useState("Dhanmondi");
   const [postalCode, setPostalCode] = useState("");
   const [instructions, setInstructions] = useState("");
-  const [paymentMethod, setPaymentMethod] = useState<"COD" | "BKASH" | "NAGAD" | "ROCKET" | "SSLCOMMERZ">("COD");
+  const [paymentMethod, setPaymentMethod] = useState<
+    "COD" | "BKASH" | "NAGAD" | "ROCKET" | "SSLCOMMERZ"
+  >("COD");
 
   const [savedAddresses, setSavedAddresses] = useState<SavedAddress[]>([]);
+  const [shippingZones, setShippingZones] = useState<ShippingZoneLike[]>([]);
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
   const [placedResult, setPlacedResult] = useState<PlacedOrderResult | null>(null);
+
+  useEffect(() => {
+    fetch("/api/shipping-zones")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (d?.zones) setShippingZones(d.zones);
+      })
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     if (user) {
@@ -92,7 +109,11 @@ export default function CheckoutPage() {
     }
   }, [user]);
 
-  const deliveryFee = computeDeliveryFee(district, Math.max(0, cart.subtotalBdt - cart.discountBdt));
+  const deliveryFee = computeDeliveryFee(
+    district,
+    Math.max(0, cart.subtotalBdt - cart.discountBdt),
+    shippingZones
+  );
   const finalTotal = Math.max(0, cart.subtotalBdt - cart.discountBdt + deliveryFee);
 
   function fillFromSaved(addr: SavedAddress) {
@@ -163,12 +184,11 @@ export default function CheckoutPage() {
     }
   }
 
-  // Order Confirmation View
   if (placedResult) {
     const { order, gateway } = placedResult;
     return (
       <div className="max-w-3xl mx-auto px-4 py-10">
-        <div className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-sm space-y-6">
+        <div className="bg-white border border-[#E8E2D8] rounded-2xl p-6 sm:p-8 shadow-sm space-y-6">
           <div className="flex items-start gap-4">
             <div className="w-12 h-12 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
               <CheckCircle2 className="w-7 h-7" />
@@ -177,39 +197,32 @@ export default function CheckoutPage() {
               <p className="text-xs font-bold uppercase tracking-wider text-emerald-700">
                 Order Recorded
               </p>
-              <h1 className="text-2xl font-extrabold text-[#101827] mt-0.5">
+              <h1 className="text-2xl font-extrabold text-[#242424] mt-0.5">
                 Thank you, {order.customerName}!
               </h1>
-              <p className="text-sm text-slate-600 mt-1">
+              <p className="text-sm text-[#777777] mt-1">
                 Your Order ID is{" "}
-                <strong className="font-mono text-[#101827] bg-slate-100 px-2 py-0.5 rounded">
+                <strong className="font-mono text-[#171717] bg-[#F7F4ED] px-2 py-0.5 rounded border border-[#E8E2D8]">
                   {order.orderNumber}
                 </strong>
               </p>
             </div>
           </div>
 
-          {/* Honest Gateway Status Notice */}
-          <div
-            className={`p-4 rounded-xl border text-xs leading-relaxed flex items-start gap-3 ${
-              gateway.mode === "gateway_unconfigured"
-                ? "bg-amber-50 border-amber-200 text-amber-900"
-                : "bg-blue-50 border-blue-200 text-blue-900"
-            }`}
-          >
-            <ShieldAlert className="w-5 h-5 shrink-0 mt-0.5" />
+          <div className="p-4 rounded-xl border border-[#E8E2D8] bg-[#F7F4ED] text-xs leading-relaxed flex items-start gap-3">
+            <ShieldAlert className="w-5 h-5 text-[#C6A15B] shrink-0 mt-0.5" />
             <div>
-              <p className="font-bold">
+              <p className="font-bold text-[#242424]">
                 Payment Method: {PAYMENT_METHOD_LABELS[gateway.method] || gateway.method} (
                 {order.payments[0]?.status})
               </p>
-              <p className="mt-1">{gateway.message}</p>
+              <p className="mt-1 text-[#777777]">{gateway.message}</p>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs bg-[#F5F7FA] p-4 rounded-xl border border-slate-200">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs bg-[#F7F4ED] p-4 rounded-xl border border-[#E8E2D8]">
             <div>
-              <p className="font-bold text-[#101827] mb-1">Delivery Details</p>
+              <p className="font-bold text-[#242424] mb-1">Delivery Details</p>
               <p>{order.customerName}</p>
               <p>{order.customerPhone}</p>
               <p>{order.deliveryAddress}</p>
@@ -218,7 +231,7 @@ export default function CheckoutPage() {
               </p>
             </div>
             <div className="space-y-1">
-              <p className="font-bold text-[#101827] mb-1">Order Totals</p>
+              <p className="font-bold text-[#242424] mb-1">Order Totals</p>
               <div className="flex justify-between">
                 <span>Subtotal</span>
                 <span>{formatBdt(order.subtotalBdt)}</span>
@@ -233,23 +246,23 @@ export default function CheckoutPage() {
                 <span>Delivery Fee</span>
                 <span>{order.deliveryFeeBdt === 0 ? "FREE" : formatBdt(order.deliveryFeeBdt)}</span>
               </div>
-              <div className="flex justify-between font-extrabold text-sm text-[#101827] pt-1 border-t border-slate-200">
+              <div className="flex justify-between font-extrabold text-sm text-[#171717] pt-1 border-t border-[#E8E2D8]">
                 <span>Total Payable</span>
                 <span>{formatBdt(order.totalBdt)}</span>
               </div>
             </div>
           </div>
 
-          <div className="divide-y divide-slate-200 border border-slate-200 rounded-xl overflow-hidden">
+          <div className="divide-y divide-[#E8E2D8] border border-[#E8E2D8] rounded-xl overflow-hidden">
             {order.items.map((item) => (
               <div key={item.id} className="p-3.5 flex items-center justify-between text-sm bg-white">
                 <div>
-                  <p className="font-semibold text-[#101827]">{item.productName}</p>
-                  <p className="text-xs text-slate-500">
+                  <p className="font-semibold text-[#242424]">{item.productName}</p>
+                  <p className="text-xs text-[#777777]">
                     Qty: {item.quantity} × {formatBdt(item.unitPriceBdt)}
                   </p>
                 </div>
-                <span className="font-bold text-[#101827]">{formatBdt(item.totalPriceBdt)}</span>
+                <span className="font-bold text-[#171717]">{formatBdt(item.totalPriceBdt)}</span>
               </div>
             ))}
           </div>
@@ -257,14 +270,14 @@ export default function CheckoutPage() {
           <div className="flex flex-wrap gap-3">
             <Link
               href={`/track-order?orderNumber=${encodeURIComponent(order.orderNumber)}&phone=${encodeURIComponent(order.customerPhone)}`}
-              className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#101827] hover:bg-[#3867FF] text-white text-sm font-bold"
+              className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#C6A15B] hover:bg-[#D6AE69] text-[#171717] text-sm font-extrabold"
             >
               <Truck className="w-4 h-4" />
               <span>Track This Order</span>
             </Link>
             <Link
               href="/shop"
-              className="inline-flex items-center gap-2 px-5 py-3 rounded-xl border border-slate-300 bg-white text-sm font-semibold text-[#1C2430] hover:bg-slate-50"
+              className="inline-flex items-center gap-2 px-5 py-3 rounded-xl border border-[#E8E2D8] bg-white text-sm font-semibold text-[#242424] hover:bg-[#F7F4ED]"
             >
               <span>Continue Shopping</span>
             </Link>
@@ -277,12 +290,12 @@ export default function CheckoutPage() {
   if (cart.items.length === 0) {
     return (
       <div className="max-w-3xl mx-auto px-4 py-16 text-center space-y-4">
-        <ShoppingBag className="w-12 h-12 text-slate-300 mx-auto" />
-        <h1 className="text-2xl font-extrabold text-[#101827]">Your cart is empty</h1>
-        <p className="text-sm text-slate-500">Add musical instruments to your cart before checking out.</p>
+        <ShoppingBag className="w-12 h-12 text-neutral-300 mx-auto" />
+        <h1 className="text-2xl font-extrabold text-[#242424]">Your cart is empty</h1>
+        <p className="text-sm text-[#777777]">Add musical instruments to your cart before checking out.</p>
         <Link
           href="/shop"
-          className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#101827] text-white text-sm font-bold"
+          className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#C6A15B] text-[#171717] text-sm font-bold"
         >
           Explore Instruments
         </Link>
@@ -292,13 +305,12 @@ export default function CheckoutPage() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 py-8">
-      <h1 className="text-2xl sm:text-3xl font-extrabold text-[#101827] mb-2">Checkout</h1>
-      <p className="text-xs text-slate-500 mb-6">
+      <h1 className="text-2xl sm:text-3xl font-extrabold text-[#242424] mb-2">Checkout</h1>
+      <p className="text-xs text-[#777777] mb-6">
         Complete your delivery details and payment preference for Bangladesh delivery.
       </p>
 
-      {/* Stepper */}
-      <div className="flex items-center gap-2 mb-6 text-xs font-bold">
+      <div className="flex items-center gap-2 mb-6 text-xs font-bold flex-wrap">
         {[
           { num: 1, label: "1. Delivery Info" },
           { num: 2, label: "2. Payment Method" },
@@ -312,10 +324,10 @@ export default function CheckoutPage() {
             }}
             className={`px-4 py-2 rounded-full border cursor-pointer transition-colors ${
               step === s.num
-                ? "bg-[#101827] text-white border-[#101827]"
+                ? "bg-[#171717] text-[#C6A15B] border-[#171717]"
                 : step > s.num
                 ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-                : "bg-white text-slate-500 border-slate-200"
+                : "bg-white text-[#777777] border-[#E8E2D8]"
             }`}
           >
             {s.label}
@@ -330,12 +342,12 @@ export default function CheckoutPage() {
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
-        <div className="lg:col-span-2 bg-white border border-slate-200 rounded-2xl p-6 shadow-xs space-y-6">
+        <div className="lg:col-span-2 bg-white border border-[#E8E2D8] rounded-2xl p-6 shadow-xs space-y-6">
           {step === 1 && (
             <div className="space-y-5">
               <div className="flex items-center justify-between flex-wrap gap-2">
-                <h2 className="text-lg font-extrabold text-[#101827] flex items-center gap-2">
-                  <MapPin className="w-5 h-5 text-[#3867FF]" />
+                <h2 className="text-lg font-extrabold text-[#242424] flex items-center gap-2">
+                  <MapPin className="w-5 h-5 text-[#C6A15B]" />
                   <span>Customer &amp; Delivery Information</span>
                 </h2>
                 {savedAddresses.length > 0 && (
@@ -345,7 +357,7 @@ export default function CheckoutPage() {
                       if (found) fillFromSaved(found);
                     }}
                     defaultValue=""
-                    className="h-9 px-3 rounded-lg border border-slate-300 text-xs bg-slate-50"
+                    className="h-9 px-3 rounded-lg border border-[#E8E2D8] text-xs bg-[#F7F4ED]"
                   >
                     <option value="" disabled>
                       Fill from saved address...
@@ -361,40 +373,40 @@ export default function CheckoutPage() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">Full Name *</label>
+                  <label className="block text-xs font-bold text-[#242424] mb-1">Full Name *</label>
                   <input
                     type="text"
                     required
                     value={customerName}
                     onChange={(e) => setCustomerName(e.target.value)}
                     placeholder="e.g. Tanvir Ahmed"
-                    className="w-full h-10 px-3 rounded-xl border border-slate-300 text-sm"
+                    className="w-full h-10 px-3 rounded-xl border border-[#E8E2D8] text-sm"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">Phone Number *</label>
+                  <label className="block text-xs font-bold text-[#242424] mb-1">Phone Number *</label>
                   <input
                     type="tel"
                     required
                     value={customerPhone}
                     onChange={(e) => setCustomerPhone(e.target.value)}
                     placeholder="+880 17XX-XXXXXX"
-                    className="w-full h-10 px-3 rounded-xl border border-slate-300 text-sm"
+                    className="w-full h-10 px-3 rounded-xl border border-[#E8E2D8] text-sm"
                   />
                 </div>
                 <div className="sm:col-span-2">
-                  <label className="block text-xs font-bold text-slate-700 mb-1">Email Address *</label>
+                  <label className="block text-xs font-bold text-[#242424] mb-1">Email Address *</label>
                   <input
                     type="email"
                     required
                     value={customerEmail}
                     onChange={(e) => setCustomerEmail(e.target.value)}
                     placeholder="you@example.com"
-                    className="w-full h-10 px-3 rounded-xl border border-slate-300 text-sm"
+                    className="w-full h-10 px-3 rounded-xl border border-[#E8E2D8] text-sm"
                   />
                 </div>
                 <div className="sm:col-span-2">
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                  <label className="block text-xs font-bold text-[#242424] mb-1">
                     Delivery Address (House, Road, Flat) *
                   </label>
                   <input
@@ -403,15 +415,15 @@ export default function CheckoutPage() {
                     value={deliveryAddress}
                     onChange={(e) => setDeliveryAddress(e.target.value)}
                     placeholder="House 12, Road 4, Block B"
-                    className="w-full h-10 px-3 rounded-xl border border-slate-300 text-sm"
+                    className="w-full h-10 px-3 rounded-xl border border-[#E8E2D8] text-sm"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">District *</label>
+                  <label className="block text-xs font-bold text-[#242424] mb-1">District *</label>
                   <select
                     value={district}
                     onChange={(e) => setDistrict(e.target.value)}
-                    className="w-full h-10 px-3 rounded-xl border border-slate-300 text-sm bg-white"
+                    className="w-full h-10 px-3 rounded-xl border border-[#E8E2D8] text-sm bg-white"
                   >
                     {BANGLADESH_DISTRICTS.map((d) => (
                       <option key={d} value={d}>
@@ -421,7 +433,7 @@ export default function CheckoutPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">City / Area *</label>
+                  <label className="block text-xs font-bold text-[#242424] mb-1">City / Area *</label>
                   <input
                     type="text"
                     list="dhaka-areas"
@@ -429,7 +441,7 @@ export default function CheckoutPage() {
                     value={cityArea}
                     onChange={(e) => setCityArea(e.target.value)}
                     placeholder="e.g. Dhanmondi, Mirpur, Agrabad"
-                    className="w-full h-10 px-3 rounded-xl border border-slate-300 text-sm"
+                    className="w-full h-10 px-3 rounded-xl border border-[#E8E2D8] text-sm"
                   />
                   <datalist id="dhaka-areas">
                     {DHAKA_AREAS.map((area) => (
@@ -438,7 +450,7 @@ export default function CheckoutPage() {
                   </datalist>
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                  <label className="block text-xs font-bold text-[#242424] mb-1">
                     Postal Code (Optional)
                   </label>
                   <input
@@ -446,11 +458,11 @@ export default function CheckoutPage() {
                     value={postalCode}
                     onChange={(e) => setPostalCode(e.target.value)}
                     placeholder="1209"
-                    className="w-full h-10 px-3 rounded-xl border border-slate-300 text-sm"
+                    className="w-full h-10 px-3 rounded-xl border border-[#E8E2D8] text-sm"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                  <label className="block text-xs font-bold text-[#242424] mb-1">
                     Delivery Instructions (Optional)
                   </label>
                   <input
@@ -458,7 +470,7 @@ export default function CheckoutPage() {
                     value={instructions}
                     onChange={(e) => setInstructions(e.target.value)}
                     placeholder="Call before arrival"
-                    className="w-full h-10 px-3 rounded-xl border border-slate-300 text-sm"
+                    className="w-full h-10 px-3 rounded-xl border border-[#E8E2D8] text-sm"
                   />
                 </div>
               </div>
@@ -466,7 +478,7 @@ export default function CheckoutPage() {
               <button
                 type="button"
                 onClick={() => validateStep1() && setStep(2)}
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#101827] hover:bg-[#3867FF] text-white text-sm font-bold cursor-pointer"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#C6A15B] hover:bg-[#D6AE69] text-[#171717] text-sm font-extrabold cursor-pointer"
               >
                 <span>Continue to Payment</span>
                 <ArrowRight className="w-4 h-4" />
@@ -476,8 +488,8 @@ export default function CheckoutPage() {
 
           {step === 2 && (
             <div className="space-y-5">
-              <h2 className="text-lg font-extrabold text-[#101827] flex items-center gap-2">
-                <CreditCard className="w-5 h-5 text-[#3867FF]" />
+              <h2 className="text-lg font-extrabold text-[#242424] flex items-center gap-2">
+                <CreditCard className="w-5 h-5 text-[#C6A15B]" />
                 <span>Select Payment Method (Bangladesh)</span>
               </h2>
 
@@ -492,7 +504,7 @@ export default function CheckoutPage() {
                   {
                     id: "BKASH",
                     title: "bKash",
-                    desc: "Integration-ready bKash tokenized checkout (requires live/sandbox merchant keys).",
+                    desc: "Integration-ready bKash tokenized checkout (requires merchant keys).",
                     badge: "Gateway Ready",
                   },
                   {
@@ -518,8 +530,8 @@ export default function CheckoutPage() {
                     key={opt.id}
                     className={`flex items-start justify-between gap-4 p-4 rounded-xl border cursor-pointer transition-all ${
                       paymentMethod === opt.id
-                        ? "border-[#3867FF] bg-blue-50/40 ring-1 ring-[#3867FF]"
-                        : "border-slate-200 hover:bg-slate-50"
+                        ? "border-[#C6A15B] bg-[#F7F4ED] ring-1 ring-[#C6A15B]"
+                        : "border-[#E8E2D8] hover:bg-[#F7F4ED]/50"
                     }`}
                   >
                     <div className="flex items-start gap-3">
@@ -527,39 +539,37 @@ export default function CheckoutPage() {
                         type="radio"
                         name="paymentMethod"
                         checked={paymentMethod === opt.id}
-                        onChange={() =>
-                          setPaymentMethod(opt.id as typeof paymentMethod)
-                        }
-                        className="mt-1"
+                        onChange={() => setPaymentMethod(opt.id as typeof paymentMethod)}
+                        className="mt-1 accent-[#C6A15B]"
                       />
                       <div>
-                        <p className="text-sm font-bold text-[#101827]">{opt.title}</p>
-                        <p className="text-xs text-slate-600 mt-0.5">{opt.desc}</p>
+                        <p className="text-sm font-bold text-[#242424]">{opt.title}</p>
+                        <p className="text-xs text-[#777777] mt-0.5">{opt.desc}</p>
                       </div>
                     </div>
-                    <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-slate-100 text-slate-700 shrink-0">
+                    <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-white border border-[#E8E2D8] text-[#242424] shrink-0">
                       {opt.badge}
                     </span>
                   </label>
                 ))}
               </div>
 
-              <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
-                <strong>Transparency Notice:</strong> Online payment gateways (bKash, Nagad, Rocket, SSLCommerz) do not simulate fake successful transactions without configured merchant credentials. Orders placed with an unconfigured gateway are saved as <em>Pending Gateway Payment</em>.
+              <div className="p-3.5 rounded-xl bg-[#F7F4ED] border border-[#E8E2D8] text-xs text-[#242424]">
+                <strong>Transparency Notice:</strong> Online gateways (bKash, Nagad, Rocket, SSLCommerz) do not simulate fake successful transactions without configured merchant credentials.
               </div>
 
               <div className="flex items-center gap-3">
                 <button
                   type="button"
                   onClick={() => setStep(1)}
-                  className="px-5 py-3 rounded-xl border border-slate-300 text-sm font-semibold cursor-pointer"
+                  className="px-5 py-3 rounded-xl border border-[#E8E2D8] text-sm font-semibold cursor-pointer"
                 >
                   Back
                 </button>
                 <button
                   type="button"
                   onClick={() => setStep(3)}
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#101827] hover:bg-[#3867FF] text-white text-sm font-bold cursor-pointer"
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#C6A15B] hover:bg-[#D6AE69] text-[#171717] text-sm font-extrabold cursor-pointer"
                 >
                   <span>Review Order</span>
                   <ArrowRight className="w-4 h-4" />
@@ -570,11 +580,11 @@ export default function CheckoutPage() {
 
           {step === 3 && (
             <div className="space-y-5">
-              <h2 className="text-lg font-extrabold text-[#101827]">Review &amp; Confirm Order</h2>
+              <h2 className="text-lg font-extrabold text-[#242424]">Review &amp; Confirm Order</h2>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-xl bg-[#F7F4ED] border border-[#E8E2D8] text-xs">
                 <div>
-                  <p className="font-bold text-[#101827] mb-1">Deliver To</p>
+                  <p className="font-bold text-[#242424] mb-1">Deliver To</p>
                   <p>{customerName}</p>
                   <p>{customerPhone}</p>
                   <p>{customerEmail}</p>
@@ -584,13 +594,11 @@ export default function CheckoutPage() {
                   </p>
                 </div>
                 <div>
-                  <p className="font-bold text-[#101827] mb-1">Payment Method</p>
-                  <p className="text-sm font-semibold text-[#3867FF]">
+                  <p className="font-bold text-[#242424] mb-1">Payment Method</p>
+                  <p className="text-sm font-bold text-[#C6A15B]">
                     {PAYMENT_METHOD_LABELS[paymentMethod]}
                   </p>
-                  {instructions && (
-                    <p className="mt-2 text-slate-600">Note: {instructions}</p>
-                  )}
+                  {instructions && <p className="mt-2 text-[#777777]">Note: {instructions}</p>}
                 </div>
               </div>
 
@@ -598,7 +606,7 @@ export default function CheckoutPage() {
                 <button
                   type="button"
                   onClick={() => setStep(2)}
-                  className="px-5 py-3 rounded-xl border border-slate-300 text-sm font-semibold cursor-pointer"
+                  className="px-5 py-3 rounded-xl border border-[#E8E2D8] text-sm font-semibold cursor-pointer"
                 >
                   Back
                 </button>
@@ -606,7 +614,7 @@ export default function CheckoutPage() {
                   type="button"
                   disabled={submitting}
                   onClick={handlePlaceOrder}
-                  className="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl bg-[#F5B942] hover:bg-[#eab035] text-[#101827] text-sm font-extrabold shadow-sm cursor-pointer"
+                  className="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl bg-[#C6A15B] hover:bg-[#D6AE69] text-[#171717] text-sm font-extrabold shadow-sm cursor-pointer"
                 >
                   <span>{submitting ? "Creating Order..." : `Confirm Order (${formatBdt(finalTotal)})`}</span>
                 </button>
@@ -615,28 +623,27 @@ export default function CheckoutPage() {
           )}
         </div>
 
-        {/* Order Summary Sidebar */}
-        <aside className="bg-white border border-slate-200 rounded-2xl p-6 shadow-xs space-y-4 sticky top-28">
-          <h2 className="text-lg font-extrabold text-[#101827]">Order Summary</h2>
-          <div className="space-y-3 max-h-64 overflow-y-auto pr-1 divide-y divide-slate-100">
+        <aside className="bg-white border border-[#E8E2D8] rounded-2xl p-6 shadow-xs space-y-4 sticky top-32">
+          <h2 className="text-lg font-extrabold text-[#242424]">Order Summary</h2>
+          <div className="space-y-3 max-h-64 overflow-y-auto pr-1 divide-y divide-[#E8E2D8]">
             {cart.items.map((item) => (
               <div key={item.id} className="pt-2.5 first:pt-0 flex items-center justify-between gap-2 text-xs">
                 <div className="min-w-0">
-                  <p className="font-semibold text-[#101827] truncate">{item.name}</p>
-                  <p className="text-slate-500">
+                  <p className="font-semibold text-[#242424] truncate">{item.name}</p>
+                  <p className="text-[#777777]">
                     Qty {item.quantity} × {formatBdt(item.priceBdt)}
                   </p>
                 </div>
-                <span className="font-bold text-[#101827] shrink-0">
+                <span className="font-bold text-[#171717] shrink-0">
                   {formatBdt(item.lineTotalBdt)}
                 </span>
               </div>
             ))}
           </div>
 
-          <div className="border-t border-slate-200 pt-3 space-y-2 text-sm">
+          <div className="border-t border-[#E8E2D8] pt-3 space-y-2 text-sm">
             <div className="flex justify-between">
-              <span className="text-slate-600">Subtotal</span>
+              <span className="text-[#777777]">Subtotal</span>
               <span className="font-bold">{formatBdt(cart.subtotalBdt)}</span>
             </div>
             {cart.discountBdt > 0 && (
@@ -646,14 +653,14 @@ export default function CheckoutPage() {
               </div>
             )}
             <div className="flex justify-between">
-              <span className="text-slate-600">Delivery ({district})</span>
+              <span className="text-[#777777]">Delivery ({district})</span>
               <span className="font-semibold">
                 {deliveryFee === 0 ? "FREE" : formatBdt(deliveryFee)}
               </span>
             </div>
-            <div className="border-t border-slate-200 pt-3 flex justify-between text-base">
-              <span className="font-extrabold text-[#101827]">Payable Total</span>
-              <span className="font-extrabold text-[#101827]">{formatBdt(finalTotal)}</span>
+            <div className="border-t border-[#E8E2D8] pt-3 flex justify-between text-base">
+              <span className="font-extrabold text-[#242424]">Payable Total</span>
+              <span className="font-extrabold text-[#171717]">{formatBdt(finalTotal)}</span>
             </div>
           </div>
         </aside>

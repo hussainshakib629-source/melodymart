@@ -12,6 +12,7 @@ export async function GET(request: Request) {
   const terms = expandSearchTerms(q);
   const suggestions = await prisma.product.findMany({
     where: {
+      status: "PUBLISHED",
       OR: terms.flatMap((term) => [
         { name: { contains: term, mode: "insensitive" } },
         { nameBn: { contains: term, mode: "insensitive" } },

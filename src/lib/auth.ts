@@ -6,6 +6,20 @@ import type { Role } from "@prisma/client";
 export const SESSION_COOKIE_NAME = "melodymart_session";
 export const CART_COOKIE_NAME = "melodymart_cart_token";
 
+export const ADMIN_ROLES: Role[] = [
+  "ADMIN",
+  "SUPER_ADMIN",
+  "PRODUCT_MANAGER",
+  "ORDER_MANAGER",
+  "SUPPORT_MANAGER",
+  "CONTENT_MANAGER",
+  "ACCOUNTANT",
+];
+
+export function isAdminRole(role: string | undefined | null): boolean {
+  return Boolean(role && ADMIN_ROLES.includes(role as Role));
+}
+
 export interface SessionPayload {
   userId: string;
   email: string;
@@ -54,12 +68,11 @@ export async function getSession(): Promise<SessionPayload | null> {
   const parsed = await verifySessionToken(token);
   if (!parsed) return null;
 
-  // Verify user still exists in DB so stale/deleted accounts cannot act
   const dbUser = await prisma.user.findUnique({
     where: { id: parsed.userId },
-    select: { id: true, email: true, name: true, role: true },
+    select: { id: true, email: true, name: true, role: true, isBlocked: true },
   });
-  if (!dbUser) return null;
+  if (!dbUser || dbUser.isBlocked) return null;
   return {
     userId: dbUser.id,
     email: dbUser.email,
@@ -70,18 +83,20 @@ export async function getSession(): Promise<SessionPayload | null> {
 
 export async function requireSession(): Promise<SessionPayload> {
   const session = await getSession();
-  if (!session) {
-    throw new Error("UNAUTHORIZED");
-  }
+  if (!session) throw new Error("UNAUTHORIZED");
   return session;
 }
 
-export async function requireAdminSession(): Promise<SessionPayload> {
+export async function requireAdminSession(allowedRoles?: Role[]): Promise<SessionPayload> {
   const session = await getSession();
-  if (!session) {
-    throw new Error("UNAUTHORIZED");
+  if (!session) throw new Error("UNAUTHORIZED");
+  if (!isAdminRole(session.role)) throw new Error("FORBIDDEN");
+
+  // ADMIN and SUPER_ADMIN always have full access
+  if (session.role === "ADMIN" || session.role === "SUPER_ADMIN") {
+    return session;
   }
-  if (session.role !== "ADMIN") {
+  if (allowedRoles && allowedRoles.length > 0 && !allowedRoles.includes(session.role)) {
     throw new Error("FORBIDDEN");
   }
   return session;

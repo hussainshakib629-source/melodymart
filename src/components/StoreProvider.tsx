@@ -8,7 +8,15 @@ export interface AuthUser {
   name: string;
   email: string;
   phone?: string | null;
-  role: "CUSTOMER" | "ADMIN";
+  role:
+    | "CUSTOMER"
+    | "ADMIN"
+    | "SUPER_ADMIN"
+    | "PRODUCT_MANAGER"
+    | "ORDER_MANAGER"
+    | "SUPPORT_MANAGER"
+    | "CONTENT_MANAGER"
+    | "ACCOUNTANT";
 }
 
 export interface CartItemView {
@@ -330,8 +338,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
               toast.type === "error"
                 ? "bg-red-600 text-white border-red-500"
                 : toast.type === "info"
-                ? "bg-[#101827] text-white border-slate-700"
-                : "bg-[#101827] text-white border-[#F5B942]"
+                ? "bg-[#171717] text-white border-neutral-700"
+                : "bg-[#171717] text-white border-[#C6A15B]"
             }`}
           >
             {toast.text}

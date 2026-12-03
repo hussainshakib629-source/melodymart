@@ -95,6 +95,8 @@ export async function POST(request: Request) {
         await tx.inventoryLog.create({
           data: {
             productId: product.id,
+            previousQty: product.stock,
+            newQty: product.stock - cartItem.quantity,
             changeQty: -cartItem.quantity,
             reason: "Customer order placed",
           },
@@ -121,10 +123,19 @@ export async function POST(request: Request) {
         if (res.valid) {
           discountBdt = res.discountBdt;
           appliedCoupon = coupon!.code;
+          await tx.coupon.update({
+            where: { id: coupon!.id },
+            data: { usedCount: { increment: 1 } },
+          });
         }
       }
 
-      const deliveryFeeBdt = computeDeliveryFee(district, Math.max(0, subtotalBdt - discountBdt));
+      const activeZones = await tx.shippingZone.findMany({ where: { isActive: true } });
+      const deliveryFeeBdt = computeDeliveryFee(
+        district,
+        Math.max(0, subtotalBdt - discountBdt),
+        activeZones
+      );
       const totalBdt = Math.max(0, subtotalBdt - discountBdt + deliveryFeeBdt);
       const orderNumber = generateOrderNumber();
 
@@ -144,6 +155,13 @@ export async function POST(request: Request) {
           postalCode: postalCode || null,
           instructions: instructions || null,
           status: "ORDER_PLACED",
+          statusHistoryJson: JSON.stringify([
+            {
+              status: "ORDER_PLACED",
+              at: new Date().toISOString(),
+              note: "Order placed by customer",
+            },
+          ]),
           subtotalBdt,
           discountBdt,
           deliveryFeeBdt,
@@ -166,6 +184,14 @@ export async function POST(request: Request) {
         include: {
           items: true,
           payments: true,
+        },
+      });
+
+      await tx.adminNotification.create({
+        data: {
+          title: `New Order ${orderNumber}`,
+          message: `${customerName} (${district}) placed a ৳ ${totalBdt.toLocaleString("en-BD")} order via ${paymentMethod}.`,
+          type: "ORDER",
         },
       });
 

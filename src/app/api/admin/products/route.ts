@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { guardAdmin } from "@/lib/admin-guard";
 import { prisma } from "@/lib/prisma";
+import { recordAuditLog } from "@/lib/audit";
 
 function toSlug(value: string): string {
   return value
@@ -10,7 +11,7 @@ function toSlug(value: string): string {
 }
 
 export async function GET() {
-  const auth = await guardAdmin();
+  const auth = await guardAdmin(["PRODUCT_MANAGER", "CONTENT_MANAGER", "ORDER_MANAGER"]);
   if (!auth.ok) return auth.response;
 
   const products = await prisma.product.findMany({
@@ -18,6 +19,7 @@ export async function GET() {
       brand: true,
       category: true,
       images: { orderBy: { sortOrder: "asc" } },
+      variants: { orderBy: { createdAt: "asc" } },
     },
     orderBy: { createdAt: "desc" },
   });
@@ -25,34 +27,70 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
-  const auth = await guardAdmin();
+  const auth = await guardAdmin(["PRODUCT_MANAGER"]);
   if (!auth.ok) return auth.response;
 
   try {
     const body = await request.json();
+
+    // Duplicate existing product if duplicateFromId passed
+    if (body.duplicateFromId) {
+      const src = await prisma.product.findUnique({
+        where: { id: String(body.duplicateFromId) },
+        include: { images: true },
+      });
+      if (!src) return NextResponse.json({ error: "Source product not found." }, { status: 404 });
+
+      const suffix = Date.now().toString().slice(-4);
+      const copy = await prisma.product.create({
+        data: {
+          name: `${src.name} (Copy)`,
+          nameBn: src.nameBn,
+          slug: `${src.slug}-copy-${suffix}`,
+          sku: `${src.sku}-${suffix}`,
+          barcode: src.barcode,
+          modelNumber: src.modelNumber,
+          instrumentType: src.instrumentType,
+          brandId: src.brandId,
+          categoryId: src.categoryId,
+          priceBdt: src.priceBdt,
+          originalPriceBdt: src.originalPriceBdt,
+          costPriceBdt: src.costPriceBdt,
+          stock: src.stock,
+          lowStockThreshold: src.lowStockThreshold,
+          shortDescription: src.shortDescription,
+          description: src.description,
+          specsJson: src.specsJson,
+          warrantyInfo: src.warrantyInfo,
+          deliveryInfo: src.deliveryInfo,
+          weightGrams: src.weightGrams,
+          dimensions: src.dimensions,
+          tags: src.tags,
+          seoTitle: src.seoTitle,
+          seoDescription: src.seoDescription,
+          status: "DRAFT",
+          searchKeywordsBn: src.searchKeywordsBn,
+          isFeatured: false,
+          isBestSeller: false,
+          isNewArrival: false,
+          isOffer: src.isOffer,
+          isDemo: src.isDemo,
+          images: {
+            create: src.images.map((img, i) => ({ url: img.url, alt: img.alt, sortOrder: i })),
+          },
+        },
+        include: { brand: true, category: true, images: true, variants: true },
+      });
+      await recordAuditLog(auth.session, "DUPLICATE_PRODUCT", "Product", copy.id, copy.name);
+      return NextResponse.json({ product: copy }, { status: 201 });
+    }
+
     const name = String(body.name || "").trim();
-    const nameBn = String(body.nameBn || "").trim();
     const sku = String(body.sku || "").trim().toUpperCase();
     const modelNumber = String(body.modelNumber || "").trim();
-    const instrumentType = String(body.instrumentType || "").trim();
     const brandId = String(body.brandId || "");
     const categoryId = String(body.categoryId || "");
     const priceBdt = Math.max(0, Math.round(Number(body.priceBdt || 0)));
-    const originalPriceBdt = body.originalPriceBdt
-      ? Math.max(0, Math.round(Number(body.originalPriceBdt)))
-      : null;
-    const stock = Math.max(0, Math.round(Number(body.stock || 0)));
-    const description = String(body.description || "").trim();
-    const specsJson =
-      typeof body.specsJson === "string"
-        ? body.specsJson
-        : JSON.stringify(Array.isArray(body.specs) ? body.specs : []);
-    const warrantyInfo = String(body.warrantyInfo || "1 Year Store Service Warranty");
-    const deliveryInfo = String(body.deliveryInfo || "2–4 business days across Bangladesh");
-    const searchKeywordsBn = String(body.searchKeywordsBn || "").trim();
-    const imageUrls: string[] = Array.isArray(body.imageUrls) && body.imageUrls.length > 0
-      ? body.imageUrls.map(String).filter(Boolean)
-      : ["/images/products/acoustic-guitar.jpg"];
 
     if (!name || !sku || !modelNumber || !brandId || !categoryId || priceBdt <= 0) {
       return NextResponse.json(
@@ -65,40 +103,75 @@ export async function POST(request: Request) {
     const existingSlug = await prisma.product.findUnique({ where: { slug: baseSlug } });
     const slug = existingSlug ? `${baseSlug}-${Date.now().toString().slice(-4)}` : baseSlug;
 
+    const imageUrls: string[] =
+      Array.isArray(body.imageUrls) && body.imageUrls.length > 0
+        ? body.imageUrls.map(String).filter(Boolean)
+        : ["/images/products/acoustic-guitar.jpg"];
+
+    const variantsInput: { name: string; sku: string; priceBdt: number; stock: number; attributesJson?: string }[] =
+      Array.isArray(body.variants) ? body.variants : [];
+
+    const originalPriceBdt = body.originalPriceBdt
+      ? Math.max(0, Math.round(Number(body.originalPriceBdt)))
+      : null;
+
     const product = await prisma.product.create({
       data: {
         name,
-        nameBn: nameBn || null,
+        nameBn: body.nameBn ? String(body.nameBn).trim() : null,
         slug,
         sku,
+        barcode: body.barcode ? String(body.barcode).trim() : null,
         modelNumber,
-        instrumentType: instrumentType || "Musical Instrument",
+        instrumentType: String(body.instrumentType || "Musical Instrument").trim(),
         brandId,
         categoryId,
         priceBdt,
         originalPriceBdt,
-        stock,
-        description: description || name,
-        specsJson,
-        warrantyInfo,
-        deliveryInfo,
-        searchKeywordsBn: searchKeywordsBn || null,
+        costPriceBdt: body.costPriceBdt ? Math.round(Number(body.costPriceBdt)) : null,
+        stock: Math.max(0, Math.round(Number(body.stock || 0))),
+        lowStockThreshold: Math.max(1, Math.round(Number(body.lowStockThreshold || 5))),
+        shortDescription: body.shortDescription ? String(body.shortDescription).trim() : null,
+        description: String(body.description || name).trim(),
+        specsJson:
+          typeof body.specsJson === "string"
+            ? body.specsJson
+            : JSON.stringify(Array.isArray(body.specs) ? body.specs : []),
+        warrantyInfo: String(body.warrantyInfo || "1 Year Brand / Store Service Warranty"),
+        deliveryInfo: String(body.deliveryInfo || "2–4 business days across Bangladesh"),
+        weightGrams: body.weightGrams ? Math.round(Number(body.weightGrams)) : null,
+        dimensions: body.dimensions ? String(body.dimensions).trim() : null,
+        tags: body.tags ? String(body.tags).trim() : null,
+        seoTitle: body.seoTitle ? String(body.seoTitle).trim() : null,
+        seoDescription: body.seoDescription ? String(body.seoDescription).trim() : null,
+        status: body.status === "DRAFT" ? "DRAFT" : "PUBLISHED",
+        searchKeywordsBn: body.searchKeywordsBn ? String(body.searchKeywordsBn).trim() : null,
         isFeatured: Boolean(body.isFeatured),
         isBestSeller: Boolean(body.isBestSeller),
         isNewArrival: Boolean(body.isNewArrival ?? true),
         isOffer: Boolean(body.isOffer || (originalPriceBdt && originalPriceBdt > priceBdt)),
         isDemo: Boolean(body.isDemo ?? false),
         images: {
-          create: imageUrls.map((url, idx) => ({
-            url,
-            alt: name,
-            sortOrder: idx,
-          })),
+          create: imageUrls.map((url, idx) => ({ url, alt: name, sortOrder: idx })),
         },
+        ...(variantsInput.length > 0
+          ? {
+              variants: {
+                create: variantsInput.map((v) => ({
+                  name: String(v.name),
+                  sku: String(v.sku).toUpperCase(),
+                  priceBdt: Math.round(Number(v.priceBdt || priceBdt)),
+                  stock: Math.max(0, Math.round(Number(v.stock || 0))),
+                  attributesJson: v.attributesJson || "{}",
+                })),
+              },
+            }
+          : {}),
       },
-      include: { brand: true, category: true, images: true },
+      include: { brand: true, category: true, images: true, variants: true },
     });
 
+    await recordAuditLog(auth.session, "CREATE_PRODUCT", "Product", product.id, `${product.sku} - ${product.name}`);
     return NextResponse.json({ product }, { status: 201 });
   } catch (err) {
     console.error("Admin create product error:", err);

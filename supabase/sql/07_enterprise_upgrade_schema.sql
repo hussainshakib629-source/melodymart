@@ -1,0 +1,134 @@
+-- ============================================================
+-- MelodyMart Upgrade Migration 07: Additive Schema & New Tables
+-- Safe, non-destructive: preserves 100% of existing data
+-- ============================================================
+
+-- 1. Extend Role & OrderStatus enums safely
+ALTER TYPE "Role" ADD VALUE IF NOT EXISTS 'SUPER_ADMIN';
+ALTER TYPE "Role" ADD VALUE IF NOT EXISTS 'PRODUCT_MANAGER';
+ALTER TYPE "Role" ADD VALUE IF NOT EXISTS 'ORDER_MANAGER';
+ALTER TYPE "Role" ADD VALUE IF NOT EXISTS 'SUPPORT_MANAGER';
+ALTER TYPE "Role" ADD VALUE IF NOT EXISTS 'CONTENT_MANAGER';
+ALTER TYPE "Role" ADD VALUE IF NOT EXISTS 'ACCOUNTANT';
+
+ALTER TYPE "OrderStatus" ADD VALUE IF NOT EXISTS 'PACKED';
+ALTER TYPE "OrderStatus" ADD VALUE IF NOT EXISTS 'RETURN_REQUESTED';
+ALTER TYPE "OrderStatus" ADD VALUE IF NOT EXISTS 'RETURNED';
+ALTER TYPE "OrderStatus" ADD VALUE IF NOT EXISTS 'REFUNDED';
+
+-- 2. Additive columns on existing tables (with safe defaults)
+ALTER TABLE "User" ADD COLUMN IF NOT EXISTS "isBlocked" BOOLEAN NOT NULL DEFAULT false;
+
+ALTER TABLE "Category" ADD COLUMN IF NOT EXISTS "isActive" BOOLEAN NOT NULL DEFAULT true;
+
+ALTER TABLE "Brand" ADD COLUMN IF NOT EXISTS "logoUrl" TEXT;
+
+ALTER TABLE "Product" ADD COLUMN IF NOT EXISTS "barcode" TEXT;
+ALTER TABLE "Product" ADD COLUMN IF NOT EXISTS "costPriceBdt" INTEGER;
+ALTER TABLE "Product" ADD COLUMN IF NOT EXISTS "lowStockThreshold" INTEGER NOT NULL DEFAULT 5;
+ALTER TABLE "Product" ADD COLUMN IF NOT EXISTS "shortDescription" TEXT;
+ALTER TABLE "Product" ADD COLUMN IF NOT EXISTS "weightGrams" INTEGER;
+ALTER TABLE "Product" ADD COLUMN IF NOT EXISTS "dimensions" TEXT;
+ALTER TABLE "Product" ADD COLUMN IF NOT EXISTS "tags" TEXT;
+ALTER TABLE "Product" ADD COLUMN IF NOT EXISTS "seoTitle" TEXT;
+ALTER TABLE "Product" ADD COLUMN IF NOT EXISTS "seoDescription" TEXT;
+ALTER TABLE "Product" ADD COLUMN IF NOT EXISTS "status" TEXT NOT NULL DEFAULT 'PUBLISHED';
+
+ALTER TABLE "InventoryLog" ADD COLUMN IF NOT EXISTS "previousQty" INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE "InventoryLog" ADD COLUMN IF NOT EXISTS "newQty" INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE "InventoryLog" ADD COLUMN IF NOT EXISTS "adminUserId" TEXT;
+ALTER TABLE "InventoryLog" ADD COLUMN IF NOT EXISTS "adminEmail" TEXT;
+
+ALTER TABLE "Order" ADD COLUMN IF NOT EXISTS "internalNotes" TEXT;
+ALTER TABLE "Order" ADD COLUMN IF NOT EXISTS "courierName" TEXT;
+ALTER TABLE "Order" ADD COLUMN IF NOT EXISTS "trackingNumber" TEXT;
+ALTER TABLE "Order" ADD COLUMN IF NOT EXISTS "shippingZone" TEXT;
+ALTER TABLE "Order" ADD COLUMN IF NOT EXISTS "statusHistoryJson" TEXT;
+
+ALTER TABLE "Review" ADD COLUMN IF NOT EXISTS "verifiedPurchase" BOOLEAN NOT NULL DEFAULT false;
+ALTER TABLE "Review" ADD COLUMN IF NOT EXISTS "adminReply" TEXT;
+ALTER TABLE "Review" ADD COLUMN IF NOT EXISTS "isHidden" BOOLEAN NOT NULL DEFAULT false;
+ALTER TABLE "Review" ADD COLUMN IF NOT EXISTS "reportedReason" TEXT;
+
+ALTER TABLE "Coupon" ADD COLUMN IF NOT EXISTS "startsAt" TIMESTAMP(3);
+ALTER TABLE "Coupon" ADD COLUMN IF NOT EXISTS "usageLimit" INTEGER;
+ALTER TABLE "Coupon" ADD COLUMN IF NOT EXISTS "perCustomerLimit" INTEGER;
+ALTER TABLE "Coupon" ADD COLUMN IF NOT EXISTS "usedCount" INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE "Coupon" ADD COLUMN IF NOT EXISTS "applicableCategorySlug" TEXT;
+
+-- 3. New Tables
+CREATE TABLE IF NOT EXISTS "ProductVariant" (
+  "id" TEXT NOT NULL,
+  "productId" TEXT NOT NULL,
+  "name" TEXT NOT NULL,
+  "sku" TEXT NOT NULL,
+  "priceBdt" INTEGER NOT NULL,
+  "stock" INTEGER NOT NULL DEFAULT 0,
+  "attributesJson" TEXT NOT NULL DEFAULT '{}',
+  "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT "ProductVariant_pkey" PRIMARY KEY ("id"),
+  CONSTRAINT "ProductVariant_productId_fkey" FOREIGN KEY ("productId") REFERENCES "Product"("id") ON DELETE CASCADE ON UPDATE CASCADE
+);
+CREATE UNIQUE INDEX IF NOT EXISTS "ProductVariant_sku_key" ON "ProductVariant"("sku");
+
+CREATE TABLE IF NOT EXISTS "ReturnRequest" (
+  "id" TEXT NOT NULL,
+  "orderId" TEXT NOT NULL,
+  "userId" TEXT,
+  "productName" TEXT NOT NULL,
+  "reason" TEXT NOT NULL,
+  "description" TEXT NOT NULL,
+  "imagesJson" TEXT NOT NULL DEFAULT '[]',
+  "status" TEXT NOT NULL DEFAULT 'PENDING',
+  "refundAmountBdt" INTEGER NOT NULL DEFAULT 0,
+  "adminNotes" TEXT,
+  "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT "ReturnRequest_pkey" PRIMARY KEY ("id"),
+  CONSTRAINT "ReturnRequest_orderId_fkey" FOREIGN KEY ("orderId") REFERENCES "Order"("id") ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT "ReturnRequest_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE SET NULL ON UPDATE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS "StoreSetting" (
+  "key" TEXT NOT NULL,
+  "value" TEXT NOT NULL,
+  "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT "StoreSetting_pkey" PRIMARY KEY ("key")
+);
+
+CREATE TABLE IF NOT EXISTS "ShippingZone" (
+  "id" TEXT NOT NULL,
+  "name" TEXT NOT NULL,
+  "districtsJson" TEXT NOT NULL DEFAULT '[]',
+  "feeBdt" INTEGER NOT NULL,
+  "freeThresholdBdt" INTEGER NOT NULL DEFAULT 25000,
+  "estimatedDays" TEXT NOT NULL DEFAULT '2–4 business days',
+  "courierName" TEXT NOT NULL DEFAULT 'MelodyMart Courier / Steadfast',
+  "isActive" BOOLEAN NOT NULL DEFAULT true,
+  "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT "ShippingZone_pkey" PRIMARY KEY ("id")
+);
+CREATE UNIQUE INDEX IF NOT EXISTS "ShippingZone_name_key" ON "ShippingZone"("name");
+
+CREATE TABLE IF NOT EXISTS "AdminNotification" (
+  "id" TEXT NOT NULL,
+  "title" TEXT NOT NULL,
+  "message" TEXT NOT NULL,
+  "type" TEXT NOT NULL DEFAULT 'INFO',
+  "isRead" BOOLEAN NOT NULL DEFAULT false,
+  "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT "AdminNotification_pkey" PRIMARY KEY ("id")
+);
+
+CREATE TABLE IF NOT EXISTS "AdminAuditLog" (
+  "id" TEXT NOT NULL,
+  "adminUserId" TEXT,
+  "adminEmail" TEXT NOT NULL,
+  "adminRole" TEXT NOT NULL,
+  "action" TEXT NOT NULL,
+  "entityType" TEXT NOT NULL,
+  "entityId" TEXT,
+  "details" TEXT,
+  "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT "AdminAuditLog_pkey" PRIMARY KEY ("id")
+);

@@ -1,9 +1,13 @@
 import { NextResponse } from "next/server";
+import type { Role } from "@prisma/client";
 import { guardAdmin } from "@/lib/admin-guard";
+import { recordAuditLog } from "@/lib/audit";
 import { prisma } from "@/lib/prisma";
 
+const ALLOWED: Role[] = ["SUPPORT_MANAGER"];
+
 export async function GET() {
-  const auth = await guardAdmin();
+  const auth = await guardAdmin(ALLOWED);
   if (!auth.ok) return auth.response;
 
   const [messages, subscribers] = await Promise.all([
@@ -15,7 +19,7 @@ export async function GET() {
 }
 
 export async function PATCH(request: Request) {
-  const auth = await guardAdmin();
+  const auth = await guardAdmin(ALLOWED);
   if (!auth.ok) return auth.response;
 
   const body = await request.json();
@@ -29,5 +33,6 @@ export async function PATCH(request: Request) {
     where: { id },
     data: { status },
   });
+  await recordAuditLog(auth.session, "UPDATE_SUPPORT_TICKET", "SupportMessage", id, status);
   return NextResponse.json({ message });
 }

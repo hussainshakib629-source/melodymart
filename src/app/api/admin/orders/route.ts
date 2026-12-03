@@ -3,7 +3,7 @@ import { guardAdmin } from "@/lib/admin-guard";
 import { prisma } from "@/lib/prisma";
 
 export async function GET() {
-  const auth = await guardAdmin();
+  const auth = await guardAdmin(["ORDER_MANAGER", "ACCOUNTANT", "SUPPORT_MANAGER"]);
   if (!auth.ok) return auth.response;
 
   const orders = await prisma.order.findMany({

@@ -4,23 +4,34 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
 }
 
 enum Role {
   CUSTOMER
   ADMIN
+  SUPER_ADMIN
+  PRODUCT_MANAGER
+  ORDER_MANAGER
+  SUPPORT_MANAGER
+  CONTENT_MANAGER
+  ACCOUNTANT
 }
 
 enum OrderStatus {
   ORDER_PLACED
   ORDER_CONFIRMED
   PROCESSING
+  PACKED
   SHIPPED
   OUT_FOR_DELIVERY
   DELIVERED
   CANCELLED
+  RETURN_REQUESTED
+  RETURNED
+  REFUNDED
 }
 
 enum PaymentMethod {
@@ -58,6 +69,7 @@ model User {
   phone               String?
   passwordHash        String
   role                Role           @default(CUSTOMER)
+  isBlocked           Boolean        @default(false)
   resetTokenHash      String?
   resetTokenExpiresAt DateTime?
   createdAt           DateTime       @default(now())
@@ -68,6 +80,7 @@ model User {
   wishlistItems       WishlistItem[]
   orders              Order[]
   reviews             Review[]
+  returnRequests      ReturnRequest[]
 }
 
 model Category {
@@ -82,6 +95,7 @@ model Category {
   children    Category[] @relation("CategoryHierarchy")
   sortOrder   Int        @default(0)
   isFeatured  Boolean    @default(false)
+  isActive    Boolean    @default(true)
   createdAt   DateTime   @default(now())
 
   products    Product[]
@@ -92,6 +106,7 @@ model Brand {
   name        String
   slug        String    @unique
   logoText    String?
+  logoUrl     String?
   description String?
   isFeatured  Boolean   @default(true)
   createdAt   DateTime  @default(now())
@@ -100,41 +115,64 @@ model Brand {
 }
 
 model Product {
-  id               String         @id @default(cuid())
-  name             String
-  nameBn           String?
-  slug             String         @unique
-  sku              String         @unique
-  modelNumber      String
-  instrumentType   String
-  brandId          String
-  brand            Brand          @relation(fields: [brandId], references: [id], onDelete: Restrict)
-  categoryId       String
-  category         Category       @relation(fields: [categoryId], references: [id], onDelete: Restrict)
-  priceBdt         Int
-  originalPriceBdt Int?
-  stock            Int            @default(0)
-  ratingAvg        Float          @default(4.5)
-  ratingCount      Int            @default(0)
-  description      String
-  specsJson        String
-  warrantyInfo     String         @default("1 Year Brand / Store Service Warranty (Demo)")
-  deliveryInfo     String         @default("2–4 business days across Bangladesh")
-  searchKeywordsBn String?
-  isFeatured       Boolean        @default(false)
-  isBestSeller     Boolean        @default(false)
-  isNewArrival     Boolean        @default(false)
-  isOffer          Boolean        @default(false)
-  isDemo           Boolean        @default(true)
-  createdAt        DateTime       @default(now())
-  updatedAt        DateTime       @updatedAt
+  id                String           @id @default(cuid())
+  name              String
+  nameBn            String?
+  slug              String           @unique
+  sku               String           @unique
+  barcode           String?
+  modelNumber       String
+  instrumentType    String
+  brandId           String
+  brand             Brand            @relation(fields: [brandId], references: [id], onDelete: Restrict)
+  categoryId        String
+  category          Category         @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  priceBdt          Int
+  originalPriceBdt  Int?
+  costPriceBdt      Int?
+  stock             Int              @default(0)
+  lowStockThreshold Int              @default(5)
+  ratingAvg         Float            @default(4.5)
+  ratingCount       Int              @default(0)
+  shortDescription  String?
+  description       String
+  specsJson         String
+  warrantyInfo      String           @default("1 Year Brand / Store Service Warranty (Demo)")
+  deliveryInfo      String           @default("2–4 business days across Bangladesh")
+  weightGrams       Int?
+  dimensions        String?
+  tags              String?
+  seoTitle          String?
+  seoDescription    String?
+  status            String           @default("PUBLISHED")
+  searchKeywordsBn  String?
+  isFeatured        Boolean          @default(false)
+  isBestSeller      Boolean          @default(false)
+  isNewArrival      Boolean          @default(false)
+  isOffer           Boolean          @default(false)
+  isDemo            Boolean          @default(true)
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
 
-  images           ProductImage[]
-  inventoryLogs    InventoryLog[]
-  cartItems        CartItem[]
-  wishlistItems    WishlistItem[]
-  orderItems       OrderItem[]
-  reviews          Review[]
+  images            ProductImage[]
+  variants          ProductVariant[]
+  inventoryLogs     InventoryLog[]
+  cartItems         CartItem[]
+  wishlistItems     WishlistItem[]
+  orderItems        OrderItem[]
+  reviews           Review[]
+}
+
+model ProductVariant {
+  id             String   @id @default(cuid())
+  productId      String
+  product        Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  name           String
+  sku            String   @unique
+  priceBdt       Int
+  stock          Int      @default(0)
+  attributesJson String   @default("{}")
+  createdAt      DateTime @default(now())
 }
 
 model ProductImage {
@@ -147,12 +185,16 @@ model ProductImage {
 }
 
 model InventoryLog {
-  id        String   @id @default(cuid())
-  productId String
-  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
-  changeQty Int
-  reason    String
-  createdAt DateTime @default(now())
+  id          String   @id @default(cuid())
+  productId   String
+  product     Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  previousQty Int      @default(0)
+  newQty      Int      @default(0)
+  changeQty   Int
+  reason      String
+  adminUserId String?
+  adminEmail  String?
+  createdAt   DateTime @default(now())
 }
 
 model Cart {
@@ -206,10 +248,10 @@ model Address {
 }
 
 model Order {
-  id                 String        @id @default(cuid())
-  orderNumber        String        @unique
+  id                 String          @id @default(cuid())
+  orderNumber        String          @unique
   userId             String?
-  user               User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
+  user               User?           @relation(fields: [userId], references: [id], onDelete: SetNull)
   customerName       String
   customerPhone      String
   customerEmail      String
@@ -218,19 +260,25 @@ model Order {
   cityArea           String
   postalCode         String?
   instructions       String?
-  status             OrderStatus   @default(ORDER_PLACED)
+  status             OrderStatus     @default(ORDER_PLACED)
   subtotalBdt        Int
-  discountBdt        Int           @default(0)
-  deliveryFeeBdt     Int           @default(0)
+  discountBdt        Int             @default(0)
+  deliveryFeeBdt     Int             @default(0)
   totalBdt           Int
   couponCode         String?
+  internalNotes      String?
+  courierName        String?
+  trackingNumber     String?
+  shippingZone       String?
+  statusHistoryJson  String?
   cancellationReason String?
   refundStatus       String?
-  createdAt          DateTime      @default(now())
-  updatedAt          DateTime      @updatedAt
+  createdAt          DateTime        @default(now())
+  updatedAt          DateTime        @updatedAt
 
   items              OrderItem[]
   payments           Payment[]
+  returnRequests     ReturnRequest[]
 }
 
 model OrderItem {
@@ -260,32 +308,58 @@ model Payment {
   updatedAt           DateTime      @updatedAt
 }
 
+model ReturnRequest {
+  id              String   @id @default(cuid())
+  orderId         String
+  order           Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  userId          String?
+  user            User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  productName     String
+  reason          String
+  description     String
+  imagesJson      String   @default("[]")
+  status          String   @default("PENDING") // PENDING | APPROVED | REJECTED | REFUNDED
+  refundAmountBdt Int      @default(0)
+  adminNotes      String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
 model Review {
-  id         String       @id @default(cuid())
-  productId  String
-  product    Product      @relation(fields: [productId], references: [id], onDelete: Cascade)
-  userId     String?
-  user       User?        @relation(fields: [userId], references: [id], onDelete: SetNull)
-  authorName String
-  authorCity String?
-  rating     Int
-  comment    String
-  isDemo     Boolean      @default(false)
-  status     ReviewStatus @default(APPROVED)
-  createdAt  DateTime     @default(now())
+  id               String       @id @default(cuid())
+  productId        String
+  product          Product      @relation(fields: [productId], references: [id], onDelete: Cascade)
+  userId           String?
+  user             User?        @relation(fields: [userId], references: [id], onDelete: SetNull)
+  authorName       String
+  authorCity       String?
+  rating           Int
+  comment          String
+  verifiedPurchase Boolean      @default(false)
+  adminReply       String?
+  isHidden         Boolean      @default(false)
+  reportedReason   String?
+  isDemo           Boolean      @default(false)
+  status           ReviewStatus @default(APPROVED)
+  createdAt        DateTime     @default(now())
 }
 
 model Coupon {
-  id             String       @id @default(cuid())
-  code           String       @unique
-  description    String?
-  discountType   DiscountType
-  discountValue  Int
-  minOrderBdt    Int          @default(0)
-  maxDiscountBdt Int?
-  isActive       Boolean      @default(true)
-  expiresAt      DateTime?
-  createdAt      DateTime     @default(now())
+  id                     String       @id @default(cuid())
+  code                   String       @unique
+  description            String?
+  discountType           DiscountType
+  discountValue          Int
+  minOrderBdt            Int          @default(0)
+  maxDiscountBdt         Int?
+  startsAt               DateTime?
+  expiresAt              DateTime?
+  usageLimit             Int?
+  perCustomerLimit       Int?
+  usedCount              Int          @default(0)
+  applicableCategorySlug String?
+  isActive               Boolean      @default(true)
+  createdAt              DateTime     @default(now())
 }
 
 model Banner {
@@ -295,11 +369,50 @@ model Banner {
   ctaText   String
   ctaLink   String
   imageUrl  String?
-  theme     String   @default("navy")
+  theme     String   @default("black")
   placement String   @default("promo_grid")
   isActive  Boolean  @default(true)
   sortOrder Int      @default(0)
   createdAt DateTime @default(now())
+}
+
+model StoreSetting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+}
+
+model ShippingZone {
+  id               String   @id @default(cuid())
+  name             String   @unique
+  districtsJson    String   @default("[]")
+  feeBdt           Int
+  freeThresholdBdt Int      @default(25000)
+  estimatedDays    String   @default("2–4 business days")
+  courierName      String   @default("MelodyMart Courier / Steadfast")
+  isActive         Boolean  @default(true)
+  createdAt        DateTime @default(now())
+}
+
+model AdminNotification {
+  id        String   @id @default(cuid())
+  title     String
+  message   String
+  type      String   @default("INFO")
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model AdminAuditLog {
+  id          String   @id @default(cuid())
+  adminUserId String?
+  adminEmail  String
+  adminRole   String
+  action      String
+  entityType  String
+  entityId    String?
+  details     String?
+  createdAt   DateTime @default(now())
 }
 
 model NewsletterSubscriber {

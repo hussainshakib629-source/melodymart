@@ -11,8 +11,8 @@ const POLICIES: Record<string, { title: string; sections: { heading: string; bod
         body: "MelodyMart delivers musical instruments and audio equipment across all 64 districts of Bangladesh using padded, shock-resistant instrument packaging.",
       },
       {
-        heading: "Delivery Fees & Timelines (Demo Policy)",
-        body: "Standard delivery inside Dhaka metro is ৳ 80 (1–2 business days). Outside Dhaka nationwide courier is ৳ 150 (2–4 business days). Orders of ৳ 25,000 or more qualify for free shipping.",
+        heading: "Delivery Fees & Timelines",
+        body: "Delivery fees and free shipping thresholds are dynamically calculated by zone (Dhaka Metro, Dhaka Suburbs, and Nationwide Bangladesh).",
       },
     ],
   },
@@ -34,11 +34,11 @@ const POLICIES: Record<string, { title: string; sections: { heading: string; bod
     sections: [
       {
         heading: "Information We Collect",
-        body: "We collect only the customer name, phone number, email, and delivery address necessary to fulfill orders, verify order tracking, and manage customer accounts. Passwords are always hashed with bcrypt and never stored in plain text.",
+        body: "We collect only the customer name, phone number, email, and delivery address necessary to fulfill orders, verify order tracking, and manage customer accounts. Passwords are always hashed with bcrypt.",
       },
       {
         heading: "Payment Security",
-        body: "Card and mobile financial service (bKash, Nagad, Rocket, SSLCommerz) credentials are handled strictly through server-side merchant integrations and never stored on MelodyMart frontend code.",
+        body: "Card and mobile financial service (bKash, Nagad, Rocket, SSLCommerz) credentials are handled strictly through server-side merchant integrations.",
       },
     ],
   },
@@ -47,7 +47,7 @@ const POLICIES: Record<string, { title: string; sections: { heading: string; bod
     sections: [
       {
         heading: "Demo Store & Catalog Disclaimer",
-        body: "MelodyMart currently operates in demo storefront mode with sample product listings, prices in BDT, stock levels, and clearly labeled demo testimonials. Brand names appear strictly as catalog examples with no implied official authorization.",
+        body: "MelodyMart currently operates in demo storefront mode with sample product listings, prices in BDT, stock levels, and clearly labeled demo testimonials. Brand names appear strictly as catalog examples.",
       },
       {
         heading: "Orders & Pricing",
@@ -72,18 +72,18 @@ export default async function PolicyPage({
 
   return (
     <div className="max-w-3xl mx-auto px-4 py-12">
-      <div className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-10 shadow-xs space-y-6">
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-[#101827]">{policy.title}</h1>
+      <div className="bg-white border border-[#E8E2D8] rounded-2xl p-6 sm:p-10 shadow-xs space-y-6">
+        <h1 className="text-2xl sm:text-3xl font-extrabold text-[#242424]">{policy.title}</h1>
         <div className="space-y-5">
           {policy.sections.map((sec) => (
             <div key={sec.heading} className="space-y-1.5">
-              <h2 className="text-base font-bold text-[#101827]">{sec.heading}</h2>
-              <p className="text-sm text-slate-600 leading-relaxed">{sec.body}</p>
+              <h2 className="text-base font-bold text-[#242424]">{sec.heading}</h2>
+              <p className="text-sm text-[#777777] leading-relaxed">{sec.body}</p>
             </div>
           ))}
         </div>
-        <div className="pt-4 border-t border-slate-200">
-          <Link href="/shop" className="text-sm font-bold text-[#3867FF] hover:underline">
+        <div className="pt-4 border-t border-[#E8E2D8]">
+          <Link href="/shop" className="text-sm font-bold text-[#C6A15B] hover:underline">
             ← Back to Shop
           </Link>
         </div>

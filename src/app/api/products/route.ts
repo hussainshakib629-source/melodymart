@@ -22,7 +22,7 @@ export async function GET(request: Request) {
   const limit = Math.min(100, Math.max(1, Number(searchParams.get("limit") || 40)));
 
   const where: Prisma.ProductWhereInput = {};
-  const andConditions: Prisma.ProductWhereInput[] = [];
+  const andConditions: Prisma.ProductWhereInput[] = [{ status: "PUBLISHED" }];
 
   if (ids) {
     andConditions.push({ id: { in: ids.split(",").filter(Boolean) } });

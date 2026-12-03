@@ -20,6 +20,8 @@ interface TrackedOrder {
   discountBdt: number;
   deliveryFeeBdt: number;
   totalBdt: number;
+  courierName?: string | null;
+  trackingNumber?: string | null;
   cancellationReason: string | null;
   refundStatus: string | null;
   createdAt: string;
@@ -54,11 +56,8 @@ function TrackOrderContent() {
         { cache: "no-store" }
       );
       const data = await res.json();
-      if (!res.ok) {
-        setError(data.error || "Order not found.");
-      } else {
-        setOrder(data.order);
-      }
+      if (!res.ok) setError(data.error || "Order not found.");
+      else setOrder(data.order);
     } finally {
       setLoading(false);
     }
@@ -96,15 +95,15 @@ function TrackOrderContent() {
 
   return (
     <div className="max-w-4xl mx-auto px-4 py-10 space-y-6">
-      <div className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-xs space-y-5">
+      <div className="bg-white border border-[#E8E2D8] rounded-2xl p-6 sm:p-8 shadow-xs space-y-5">
         <div className="flex items-center gap-3">
-          <div className="w-11 h-11 rounded-xl bg-[#101827] text-[#F5B942] flex items-center justify-center shrink-0">
+          <div className="w-11 h-11 rounded-xl bg-[#171717] text-[#C6A15B] flex items-center justify-center shrink-0">
             <PackageSearch className="w-6 h-6" />
           </div>
           <div>
-            <h1 className="text-2xl font-extrabold text-[#101827]">Track Your Order</h1>
-            <p className="text-xs text-slate-500">
-              Enter your Order ID and the phone number used during checkout to view live status from our database.
+            <h1 className="text-2xl font-extrabold text-[#242424]">Track Your Order</h1>
+            <p className="text-xs text-[#777777]">
+              Enter your Order ID and the phone number used during checkout to view live status.
             </p>
           </div>
         </div>
@@ -116,7 +115,7 @@ function TrackOrderContent() {
             value={orderNumber}
             onChange={(e) => setOrderNumber(e.target.value.toUpperCase())}
             placeholder="Order ID (e.g. MM-2026-1001)"
-            className="h-11 px-3.5 rounded-xl border border-slate-300 text-sm font-mono uppercase"
+            className="h-11 px-3.5 rounded-xl border border-[#E8E2D8] text-sm font-mono uppercase"
           />
           <input
             type="tel"
@@ -124,19 +123,19 @@ function TrackOrderContent() {
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
             placeholder="Phone (e.g. +8801711223344)"
-            className="h-11 px-3.5 rounded-xl border border-slate-300 text-sm"
+            className="h-11 px-3.5 rounded-xl border border-[#E8E2D8] text-sm"
           />
           <button
             type="submit"
             disabled={loading}
-            className="h-11 rounded-xl bg-[#101827] hover:bg-[#3867FF] text-white text-sm font-bold cursor-pointer"
+            className="h-11 rounded-xl bg-[#C6A15B] hover:bg-[#D6AE69] text-[#171717] text-sm font-extrabold cursor-pointer"
           >
             {loading ? "Checking..." : "Track Order"}
           </button>
         </form>
 
-        <p className="text-[11px] text-slate-400">
-          Sample demo order for testing:{" "}
+        <p className="text-[11px] text-[#777777]">
+          Sample demo order:{" "}
           <button
             type="button"
             onClick={() => {
@@ -144,7 +143,7 @@ function TrackOrderContent() {
               setPhone("+8801711223344");
               lookupOrder("MM-2026-1001", "+8801711223344");
             }}
-            className="text-[#3867FF] font-mono underline cursor-pointer"
+            className="text-[#C6A15B] font-mono underline cursor-pointer font-bold"
           >
             MM-2026-1001 / +8801711223344
           </button>
@@ -158,11 +157,11 @@ function TrackOrderContent() {
       </div>
 
       {order && (
-        <div className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-xs space-y-6">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
+        <div className="bg-white border border-[#E8E2D8] rounded-2xl p-6 sm:p-8 shadow-xs space-y-6">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E8E2D8] pb-4">
             <div>
-              <p className="text-xs text-slate-500">Order ID</p>
-              <h2 className="text-xl font-extrabold font-mono text-[#101827]">
+              <p className="text-xs text-[#777777]">Order ID</p>
+              <h2 className="text-xl font-extrabold font-mono text-[#171717]">
                 {order.orderNumber}
               </h2>
             </div>
@@ -172,24 +171,24 @@ function TrackOrderContent() {
                   ? "bg-red-100 text-red-700"
                   : order.status === "DELIVERED"
                   ? "bg-emerald-100 text-emerald-700"
-                  : "bg-blue-100 text-[#3867FF]"
+                  : "bg-[#171717] text-[#C6A15B]"
               }`}
             >
               {ORDER_STATUS_LABELS[order.status] || order.status}
             </span>
           </div>
 
-          {order.status === "CANCELLED" ? (
-            <div className="p-4 rounded-xl bg-red-50 border border-red-200 flex items-start gap-3 text-sm text-red-800">
-              <XCircle className="w-5 h-5 shrink-0 mt-0.5" />
+          {["CANCELLED", "RETURN_REQUESTED", "RETURNED", "REFUNDED"].includes(order.status) ? (
+            <div className="p-4 rounded-xl bg-[#F7F4ED] border border-[#E8E2D8] flex items-start gap-3 text-sm text-[#242424]">
+              <XCircle className="w-5 h-5 text-[#C6A15B] shrink-0 mt-0.5" />
               <div>
-                <p className="font-bold">Order Cancelled</p>
+                <p className="font-bold">{ORDER_STATUS_LABELS[order.status]}</p>
                 {order.cancellationReason && <p className="text-xs mt-1">{order.cancellationReason}</p>}
                 {order.refundStatus && <p className="text-xs mt-1">Refund: {order.refundStatus}</p>}
               </div>
             </div>
           ) : (
-            <div className="grid grid-cols-2 sm:grid-cols-6 gap-3">
+            <div className="grid grid-cols-2 sm:grid-cols-7 gap-2.5">
               {ORDER_TIMELINE_STEPS.map((st, idx) => {
                 const completed = idx <= currentIdx;
                 return (
@@ -197,12 +196,12 @@ function TrackOrderContent() {
                     key={st}
                     className={`p-3 rounded-xl border text-center space-y-1.5 ${
                       completed
-                        ? "bg-emerald-50/70 border-emerald-200 text-emerald-900"
-                        : "bg-slate-50 border-slate-200 text-slate-400"
+                        ? "bg-[#171717] border-[#C6A15B] text-[#D6AE69]"
+                        : "bg-[#F7F4ED] border-[#E8E2D8] text-[#777777]"
                     }`}
                   >
                     {completed ? (
-                      <CheckCircle2 className="w-5 h-5 text-emerald-600 mx-auto" />
+                      <CheckCircle2 className="w-5 h-5 text-[#C6A15B] mx-auto" />
                     ) : (
                       <Clock className="w-5 h-5 mx-auto" />
                     )}
@@ -215,35 +214,41 @@ function TrackOrderContent() {
             </div>
           )}
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs bg-[#F5F7FA] p-4 rounded-xl border border-slate-200">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs bg-[#F7F4ED] p-4 rounded-xl border border-[#E8E2D8]">
             <div>
-              <p className="font-bold text-[#101827] mb-1">Recipient</p>
+              <p className="font-bold text-[#242424] mb-1">Recipient &amp; Courier</p>
               <p>{order.customerName}</p>
               <p>
                 {order.cityArea}, {order.district}
               </p>
-              <p className="text-slate-500 mt-1">
+              {order.courierName && (
+                <p className="mt-1">
+                  Courier: <strong>{order.courierName}</strong>{" "}
+                  {order.trackingNumber ? `(${order.trackingNumber})` : ""}
+                </p>
+              )}
+              <p className="text-[#777777] mt-1">
                 Placed: {new Date(order.createdAt).toLocaleString()}
               </p>
             </div>
             <div className="space-y-1">
-              <p className="font-bold text-[#101827] mb-1">Payment &amp; Total</p>
+              <p className="font-bold text-[#242424] mb-1">Payment &amp; Total</p>
               <p>
                 Method: {PAYMENT_METHOD_LABELS[order.payments[0]?.method || "COD"]} (
                 {order.payments[0]?.status})
               </p>
-              <p className="font-extrabold text-sm text-[#101827] pt-1">
+              <p className="font-extrabold text-sm text-[#171717] pt-1">
                 Total: {formatBdt(order.totalBdt)}
               </p>
             </div>
           </div>
 
-          <div className="divide-y divide-slate-200 border border-slate-200 rounded-xl overflow-hidden">
+          <div className="divide-y divide-[#E8E2D8] border border-[#E8E2D8] rounded-xl overflow-hidden">
             {order.items.map((item) => (
               <div key={item.id} className="p-3.5 flex items-center justify-between text-sm">
                 <div>
-                  <p className="font-semibold text-[#101827]">{item.productName}</p>
-                  <p className="text-xs text-slate-500">
+                  <p className="font-semibold text-[#242424]">{item.productName}</p>
+                  <p className="text-xs text-[#777777]">
                     SKU {item.sku} • Qty {item.quantity}
                   </p>
                 </div>
@@ -261,7 +266,7 @@ export default function TrackOrderPage() {
   return (
     <Suspense
       fallback={
-        <div className="max-w-4xl mx-auto px-4 py-16 text-center text-sm text-slate-500">
+        <div className="max-w-4xl mx-auto px-4 py-16 text-center text-sm text-[#777777]">
           Loading order tracker...
         </div>
       }

@@ -5,11 +5,13 @@ import { ShopClient } from "@/components/ShopClient";
 async function ShopContent() {
   const [categories, brands, initialProducts] = await Promise.all([
     prisma.category.findMany({
+      where: { isActive: true },
       orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
       include: { _count: { select: { products: true } } },
     }),
     prisma.brand.findMany({ orderBy: { name: "asc" } }),
     prisma.product.findMany({
+      where: { status: "PUBLISHED" },
       include: {
         brand: true,
         category: true,

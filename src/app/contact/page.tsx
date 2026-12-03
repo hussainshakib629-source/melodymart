@@ -7,7 +7,7 @@ import { useStore } from "@/components/StoreProvider";
 const FAQS = [
   {
     q: "How long does delivery take across Bangladesh?",
-    a: "Inside Dhaka metro, standard courier delivery typically takes 1–2 business days (৳80). Outside Dhaka across all 64 districts, delivery takes 2–4 business days (৳150). Orders over ৳25,000 qualify for free delivery.",
+    a: "Inside Dhaka metro, standard courier delivery typically takes 1–2 business days. Outside Dhaka across all 64 districts, delivery takes 2–4 business days. Orders over ৳25,000 qualify for free delivery (configurable by admin).",
   },
   {
     q: "Which payment methods are supported?",
@@ -15,11 +15,11 @@ const FAQS = [
   },
   {
     q: "Are instruments inspected before dispatch?",
-    a: "In production operations, guitars, keyboards, violins, and audio equipment undergo a pre-shipment check and protective foam packaging before leaving our Dhaka dispatch center.",
+    a: "Guitars, keyboards, violins, and audio equipment undergo a pre-shipment check and protective foam packaging before leaving our Dhaka dispatch center.",
   },
   {
     q: "How can I track or return an order?",
-    a: "Use our Track Order page with your Order ID and checkout phone number. Unopened or defective items follow our Return & Refund Policy within 7 days of delivery.",
+    a: "Use our Track Order page with your Order ID and checkout phone number, or submit a Return Request directly from your Customer Account within 7 days of delivery.",
   },
 ];
 
@@ -63,40 +63,39 @@ export default function ContactPage() {
   return (
     <div className="max-w-7xl mx-auto px-4 py-10 space-y-12">
       <div className="text-center max-w-2xl mx-auto space-y-2">
-        <h1 className="text-3xl font-extrabold text-[#101827]">Customer Support &amp; Contact</h1>
-        <p className="text-sm text-slate-600">
+        <h1 className="text-3xl font-extrabold text-[#242424]">Customer Support &amp; Contact</h1>
+        <p className="text-sm text-[#777777]">
           Need advice choosing an instrument, checking stock, or tracking a shipment in Bangladesh? Reach out below.
         </p>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Contact Details + WhatsApp */}
         <div className="space-y-4">
-          <div className="bg-[#101827] text-white rounded-2xl p-6 space-y-5">
-            <h2 className="text-lg font-extrabold text-[#F5B942]">Get in Touch</h2>
-            <p className="text-xs text-slate-300">
-              Placeholder contact details are shown below until live store details are configured.
+          <div className="bg-[#171717] text-white rounded-2xl p-6 space-y-5 border border-neutral-800">
+            <h2 className="text-lg font-extrabold text-[#C6A15B]">Get in Touch</h2>
+            <p className="text-xs text-neutral-300">
+              Placeholder contact details are shown below until live store details are updated in Admin Settings.
             </p>
             <div className="space-y-3 text-sm">
               <div className="flex items-start gap-3">
-                <Phone className="w-4 h-4 text-[#F5B942] mt-1 shrink-0" />
+                <Phone className="w-4 h-4 text-[#C6A15B] mt-1 shrink-0" />
                 <div>
                   <p className="font-bold">Phone Support (Placeholder)</p>
-                  <p className="text-xs text-slate-300">+880 1234-567890 (10 AM – 8 PM)</p>
+                  <p className="text-xs text-neutral-300">+880 1234-567890 (10 AM – 8 PM)</p>
                 </div>
               </div>
               <div className="flex items-start gap-3">
-                <Mail className="w-4 h-4 text-[#F5B942] mt-1 shrink-0" />
+                <Mail className="w-4 h-4 text-[#C6A15B] mt-1 shrink-0" />
                 <div>
                   <p className="font-bold">Email</p>
-                  <p className="text-xs text-slate-300">support@melodymart.example</p>
+                  <p className="text-xs text-neutral-300">support@melodymart.example</p>
                 </div>
               </div>
               <div className="flex items-start gap-3">
-                <MapPin className="w-4 h-4 text-[#F5B942] mt-1 shrink-0" />
+                <MapPin className="w-4 h-4 text-[#C6A15B] mt-1 shrink-0" />
                 <div>
                   <p className="font-bold">Dispatch Hub</p>
-                  <p className="text-xs text-slate-300">Dhaka, Bangladesh (Nationwide Courier)</p>
+                  <p className="text-xs text-neutral-300">Dhaka, Bangladesh (Nationwide Courier)</p>
                 </div>
               </div>
             </div>
@@ -113,12 +112,11 @@ export default function ContactPage() {
           </div>
         </div>
 
-        {/* Contact Form */}
         <form
           onSubmit={handleSubmit}
-          className="lg:col-span-2 bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-xs space-y-4"
+          className="lg:col-span-2 bg-white border border-[#E8E2D8] rounded-2xl p-6 sm:p-8 shadow-xs space-y-4"
         >
-          <h2 className="text-xl font-extrabold text-[#101827]">Send a Message</h2>
+          <h2 className="text-xl font-extrabold text-[#242424]">Send a Message</h2>
 
           {sentTicket && (
             <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs">
@@ -132,7 +130,7 @@ export default function ContactPage() {
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Your Name *"
-              className="h-11 px-3.5 rounded-xl border border-slate-300 text-sm"
+              className="h-11 px-3.5 rounded-xl border border-[#E8E2D8] text-sm"
             />
             <input
               type="email"
@@ -140,21 +138,21 @@ export default function ContactPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="Your Email *"
-              className="h-11 px-3.5 rounded-xl border border-slate-300 text-sm"
+              className="h-11 px-3.5 rounded-xl border border-[#E8E2D8] text-sm"
             />
             <input
               type="tel"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               placeholder="Phone Number (Optional)"
-              className="h-11 px-3.5 rounded-xl border border-slate-300 text-sm"
+              className="h-11 px-3.5 rounded-xl border border-[#E8E2D8] text-sm"
             />
             <input
               required
               value={subject}
               onChange={(e) => setSubject(e.target.value)}
               placeholder="Subject (e.g. Guitar sizing, Order inquiry) *"
-              className="h-11 px-3.5 rounded-xl border border-slate-300 text-sm"
+              className="h-11 px-3.5 rounded-xl border border-[#E8E2D8] text-sm"
             />
           </div>
           <textarea
@@ -163,12 +161,12 @@ export default function ContactPage() {
             value={message}
             onChange={(e) => setMessage(e.target.value)}
             placeholder="Write your message here..."
-            className="w-full p-3.5 rounded-xl border border-slate-300 text-sm"
+            className="w-full p-3.5 rounded-xl border border-[#E8E2D8] text-sm"
           />
           <button
             type="submit"
             disabled={submitting}
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#101827] hover:bg-[#3867FF] text-white text-sm font-bold cursor-pointer"
+            className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#C6A15B] hover:bg-[#D6AE69] text-[#171717] text-sm font-extrabold cursor-pointer"
           >
             <Send className="w-4 h-4" />
             <span>{submitting ? "Sending..." : "Submit Inquiry"}</span>
@@ -176,10 +174,9 @@ export default function ContactPage() {
         </form>
       </div>
 
-      {/* FAQ Section */}
-      <section id="faq" className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-xs space-y-4">
-        <h2 className="text-xl font-extrabold text-[#101827]">Frequently Asked Questions</h2>
-        <div className="divide-y divide-slate-200">
+      <section id="faq" className="bg-white border border-[#E8E2D8] rounded-2xl p-6 sm:p-8 shadow-xs space-y-4">
+        <h2 className="text-xl font-extrabold text-[#242424]">Frequently Asked Questions</h2>
+        <div className="divide-y divide-[#E8E2D8]">
           {FAQS.map((item, idx) => {
             const isOpen = openFaq === idx;
             return (
@@ -187,17 +184,17 @@ export default function ContactPage() {
                 <button
                   type="button"
                   onClick={() => setOpenFaq(isOpen ? null : idx)}
-                  className="w-full flex items-center justify-between text-left font-bold text-sm text-[#101827] cursor-pointer"
+                  className="w-full flex items-center justify-between text-left font-bold text-sm text-[#242424] cursor-pointer"
                 >
                   <span>{item.q}</span>
                   <ChevronDown
-                    className={`w-4 h-4 text-slate-400 transition-transform ${
+                    className={`w-4 h-4 text-[#777777] transition-transform ${
                       isOpen ? "rotate-180" : ""
                     }`}
                   />
                 </button>
                 {isOpen && (
-                  <p className="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed">{item.a}</p>
+                  <p className="text-xs sm:text-sm text-[#777777] mt-2 leading-relaxed">{item.a}</p>
                 )}
               </div>
             );
