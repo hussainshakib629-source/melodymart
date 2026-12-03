@@ -59,6 +59,59 @@ export interface InventoryResponse {
   }[];
 }
 
+async function parseApiJson(res: Response): Promise<Record<string, unknown>> {
+  const text = await res.text();
+  if (!text) return {};
+  try {
+    return JSON.parse(text) as Record<string, unknown>;
+  } catch {
+    const clean = text.replace(/<[^>]+>/g, " ").trim().slice(0, 140);
+    return { error: `HTTP ${res.status}: ${clean || res.statusText || "Unexpected server response"}` };
+  }
+}
+
+async function compressImageFile(file: File): Promise<File> {
+  // Keep small files and SVGs untouched
+  if (file.type === "image/svg+xml" || file.size <= 220 * 1024) return file;
+  if (typeof window === "undefined") return file;
+  try {
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const el = new Image();
+      const url = URL.createObjectURL(file);
+      el.onload = () => {
+        URL.revokeObjectURL(url);
+        resolve(el);
+      };
+      el.onerror = () => {
+        URL.revokeObjectURL(url);
+        reject(new Error("Image decode failed"));
+      };
+      el.src = url;
+    });
+    const maxDim = 1100;
+    const scale = Math.min(1, maxDim / Math.max(img.width || 1, img.height || 1));
+    const w = Math.max(1, Math.round(img.width * scale));
+    const h = Math.max(1, Math.round(img.height * scale));
+    const canvas = document.createElement("canvas");
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return file;
+    ctx.fillStyle = "#FFFFFF";
+    ctx.fillRect(0, 0, w, h);
+    ctx.drawImage(img, 0, 0, w, h);
+
+    const blob = await new Promise<Blob | null>((resolve) =>
+      canvas.toBlob(resolve, "image/jpeg", 0.82)
+    );
+    if (!blob) return file;
+    const baseName = file.name.replace(/\.[^.]+$/, "") || "product";
+    return new File([blob], `${baseName}.jpg`, { type: "image/jpeg" });
+  } catch {
+    return file;
+  }
+}
+
 export function ProductsPanel({
   products,
   categories,
@@ -80,6 +133,7 @@ export function ProductsPanel({
   const [newImgUrl, setNewImgUrl] = useState("");
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [modalError, setModalError] = useState<string | null>(null);
 
   const filtered = products.filter((p) => {
     if (statusFilter !== "ALL" && p.status !== statusFilter) return false;
@@ -94,6 +148,7 @@ export function ProductsPanel({
   });
 
   function openNew() {
+    setModalError(null);
     setEditing({
       name: "",
       nameBn: "",
@@ -129,26 +184,44 @@ export function ProductsPanel({
   }
 
   function openEdit(p: AdminProduct) {
+    setModalError(null);
     setEditing({ ...p });
     setImageUrls(p.images?.map((i) => i.url) || ["/images/products/acoustic-guitar.jpg"]);
     setVariants(p.variants ? p.variants.map((v) => ({ ...v })) : []);
   }
 
   async function handleFileUpload(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    if (!file) return;
+    const files = Array.from(e.target.files || []);
+    e.target.value = "";
+    if (files.length === 0) return;
     setUploading(true);
+    setModalError(null);
     try {
-      const fd = new FormData();
-      fd.append("file", file);
-      fd.append("bucket", "products");
-      const res = await fetch("/api/admin/upload", { method: "POST", body: fd });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Upload failed");
-      setImageUrls((prev) => [...prev, data.url]);
-      notify("Image uploaded successfully.");
+      const uploadedUrls: string[] = [];
+      for (const rawFile of files) {
+        const prepared = await compressImageFile(rawFile);
+        const fd = new FormData();
+        fd.append("file", prepared);
+        fd.append("bucket", "products");
+        const res = await fetch("/api/admin/upload", { method: "POST", body: fd });
+        const data = await parseApiJson(res);
+        if (!res.ok || !data.url) {
+          throw new Error(String(data.error || `Upload failed (HTTP ${res.status})`));
+        }
+        uploadedUrls.push(String(data.url));
+      }
+      setImageUrls((prev) => {
+        const withoutDefault =
+          prev.length === 1 && prev[0] === "/images/products/acoustic-guitar.jpg" && !editing?.id
+            ? []
+            : prev;
+        return [...withoutDefault, ...uploadedUrls];
+      });
+      notify(`${uploadedUrls.length} image(s) uploaded cleanly.`);
     } catch (err) {
-      notify(err instanceof Error ? err.message : "Upload failed", true);
+      const msg = err instanceof Error ? err.message : "Upload failed";
+      setModalError(msg);
+      notify(msg, true);
     } finally {
       setUploading(false);
     }
@@ -158,6 +231,7 @@ export function ProductsPanel({
     e.preventDefault();
     if (!editing) return;
     setSaving(true);
+    setModalError(null);
     try {
       const payload = {
         ...editing,
@@ -170,13 +244,15 @@ export function ProductsPanel({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Failed to save product");
+      const data = await parseApiJson(res);
+      if (!res.ok) throw new Error(String(data.error || `Failed to save product (HTTP ${res.status})`));
       notify(isUpdate ? "Product updated." : "Product created.");
       setEditing(null);
       await onReload();
     } catch (err) {
-      notify(err instanceof Error ? err.message : "Save failed", true);
+      const msg = err instanceof Error ? err.message : "Save failed";
+      setModalError(msg);
+      notify(msg, true);
     } finally {
       setSaving(false);
     }
@@ -261,6 +337,12 @@ export function ProductsPanel({
                 <X className="w-5 h-5" />
               </button>
             </div>
+
+            {modalError && (
+              <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold">
+                {modalError}
+              </div>
+            )}
 
             <div className="grid sm:grid-cols-3 gap-3">
               <div className="sm:col-span-2">
@@ -400,8 +482,8 @@ export function ProductsPanel({
               <div className="flex items-center justify-between">
                 <label className="text-xs font-bold text-[#171717]">Product Images (First image = Main Primary)</label>
                 <label className={`${BTN_OUTLINE} cursor-pointer inline-flex items-center gap-1.5`}>
-                  <Upload className="w-3.5 h-3.5" /> {uploading ? "Uploading..." : "Upload File"}
-                  <input type="file" accept="image/*" onChange={handleFileUpload} className="hidden" disabled={uploading} />
+                  <Upload className="w-3.5 h-3.5" /> {uploading ? "Compressing & Uploading..." : "Upload Files"}
+                  <input type="file" multiple accept="image/*" onChange={handleFileUpload} className="hidden" disabled={uploading} />
                 </label>
               </div>
               <div className="flex gap-2">

@@ -175,6 +175,16 @@ export async function POST(request: Request) {
     return NextResponse.json({ product }, { status: 201 });
   } catch (err) {
     console.error("Admin create product error:", err);
-    return NextResponse.json({ error: "Failed to create product (check unique SKU)." }, { status: 400 });
+    const msg = err instanceof Error ? err.message : "";
+    if (msg.includes("Unique constraint") || msg.includes("P2002")) {
+      return NextResponse.json(
+        { error: "A product with this SKU or slug already exists. Please enter a unique SKU." },
+        { status: 400 }
+      );
+    }
+    return NextResponse.json(
+      { error: "Failed to create product. Please check SKU uniqueness and required fields." },
+      { status: 400 }
+    );
   }
 }
