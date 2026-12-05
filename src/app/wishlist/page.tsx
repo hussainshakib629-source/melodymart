@@ -92,6 +92,8 @@ export default function WishlistPage() {
                   <img
                     src={product.images[0]?.url || "/images/products/acoustic-guitar.jpg"}
                     alt={product.name}
+                    loading="lazy"
+                    decoding="async"
                     className="max-h-full max-w-full object-contain"
                   />
                 </Link>

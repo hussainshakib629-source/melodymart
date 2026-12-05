@@ -4,6 +4,8 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { ProductDetailClient } from "@/components/ProductDetailClient";
 
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://melodymart-umber.vercel.app";
+
 export async function generateMetadata({
   params,
 }: {
@@ -12,12 +14,37 @@ export async function generateMetadata({
   const { slug } = await params;
   const product = await prisma.product.findUnique({
     where: { slug },
-    select: { name: true, seoTitle: true, seoDescription: true, description: true },
+    select: {
+      name: true,
+      seoTitle: true,
+      seoDescription: true,
+      description: true,
+      images: { take: 1, orderBy: { sortOrder: "asc" }, select: { url: true } },
+    },
   });
-  if (!product) return { title: "Instrument Not Found | MelodyMart" };
+  if (!product) return { title: "Instrument Not Found" };
+
+  const title = product.seoTitle || product.name;
+  const description = product.seoDescription || product.description.slice(0, 155);
+  const rawImg = product.images[0]?.url || "/images/products/acoustic-guitar.jpg";
+  const imageUrl = rawImg.startsWith("data:") ? "/images/hero/hero-stage.jpg" : rawImg;
+
   return {
-    title: product.seoTitle || `${product.name} | MelodyMart Bangladesh`,
-    description: product.seoDescription || product.description.slice(0, 155),
+    title,
+    description,
+    alternates: { canonical: `/products/${slug}` },
+    openGraph: {
+      title: `${title} | MelodyMart Bangladesh`,
+      description,
+      url: `/products/${slug}`,
+      images: [{ url: imageUrl, alt: product.name }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [imageUrl],
+    },
   };
 }
 
@@ -57,7 +84,44 @@ async function ProductDetailLoader({
     take: 4,
   });
 
-  return <ProductDetailClient product={product} related={related} />;
+  const primaryImg = product.images[0]?.url || "/images/products/acoustic-guitar.jpg";
+  const productSchema = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: product.name,
+    sku: product.sku,
+    description: product.shortDescription || product.description.slice(0, 200),
+    image: primaryImg.startsWith("http") || primaryImg.startsWith("data:") ? primaryImg : `${siteUrl}${primaryImg}`,
+    brand: { "@type": "Brand", name: product.brand.name },
+    offers: {
+      "@type": "Offer",
+      url: `${siteUrl}/products/${product.slug}`,
+      priceCurrency: "BDT",
+      price: product.priceBdt,
+      availability: product.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+    },
+    ...(product.ratingCount > 0
+      ? {
+          aggregateRating: {
+            "@type": "AggregateRating",
+            ratingValue: Number(product.ratingAvg.toFixed(1)),
+            reviewCount: product.ratingCount,
+          },
+        }
+      : {}),
+  };
+
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(productSchema).replace(/</g, "\\u003c"),
+        }}
+      />
+      <ProductDetailClient product={product} related={related} />
+    </>
+  );
 }
 
 export default function ProductDetailPage({

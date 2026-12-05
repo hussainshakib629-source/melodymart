@@ -208,7 +208,7 @@ export function HomepagePanel({
         {banners.map((b) => (
           <div key={b.id} className="bg-white rounded-xl border border-[#E8E2D8] p-4 flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
-              <img src={b.imageUrl} alt="" className="w-14 h-14 rounded-lg object-cover border border-[#E8E2D8]" />
+              <img src={b.imageUrl} alt={b.title} loading="lazy" className="w-14 h-14 rounded-lg object-cover border border-[#E8E2D8]" />
               <div className="min-w-0">
                 <p className="font-bold text-sm text-[#171717] truncate">{b.title}</p>
                 <p className="text-xs text-[#777777] truncate">{b.subtitle}</p>

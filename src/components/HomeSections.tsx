@@ -116,6 +116,8 @@ export function HomeClient({
           <img
             src={heroSettings.imageUrl || "/images/hero/hero-stage.jpg"}
             alt="Professional guitars, drum kit, digital piano, and studio headphones"
+            fetchPriority="high"
+            decoding="async"
             className="w-full h-full object-cover object-center opacity-90"
           />
           <div className="absolute inset-0 bg-gradient-to-r from-[#0B0B0B] via-[#171717]/80 to-transparent" />
@@ -197,6 +199,8 @@ export function HomeClient({
                 <img
                   src={cat.image || "/images/products/acoustic-guitar.jpg"}
                   alt={cat.name}
+                  loading="lazy"
+                  decoding="async"
                   className="max-h-full max-w-full object-contain group-hover:scale-105 transition-transform duration-300"
                 />
               </div>
@@ -251,6 +255,8 @@ export function HomeClient({
               <img
                 src="/images/products/electric-guitar.jpg"
                 alt="Special Offer Guitar"
+                loading="lazy"
+                decoding="async"
                 className="w-24 h-24 object-contain rounded-xl bg-white/95 p-1.5 shadow-lg shrink-0"
               />
             </div>
@@ -300,6 +306,8 @@ export function HomeClient({
                     <img
                       src={banner.imageUrl}
                       alt={banner.title}
+                      loading="lazy"
+                      decoding="async"
                       className="w-24 h-24 object-contain rounded-xl bg-white p-2 shadow-sm shrink-0"
                     />
                   )}

@@ -231,6 +231,8 @@ export function ProductDetailClient({
             <img
               src={activeImage.url}
               alt={activeImage.alt || product.name}
+              fetchPriority="high"
+              decoding="async"
               style={
                 zoomActive
                   ? {
@@ -256,7 +258,13 @@ export function ProductDetailClient({
                       : "border-[#E8E2D8] hover:border-[#C6A15B]"
                   }`}
                 >
-                  <img src={img.url} alt={img.alt} className="w-full h-full object-contain" />
+                  <img
+                    src={img.url}
+                    alt={img.alt || product.name}
+                    loading="lazy"
+                    decoding="async"
+                    className="w-full h-full object-contain"
+                  />
                 </button>
               ))}
             </div>

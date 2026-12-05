@@ -462,7 +462,7 @@ export function ProductsPanel({
               <div className="flex flex-wrap gap-2">
                 {imageUrls.map((url, idx) => (
                   <div key={`${url}-${idx}`} className="relative border border-[#E8E2D8] rounded-lg p-1.5 bg-[#F7F4ED] flex items-center gap-2">
-                    <img src={url} alt="" className="w-10 h-10 object-contain rounded bg-white" />
+                    <img src={url} alt={editing.name || "Product preview"} className="w-10 h-10 object-contain rounded bg-white" />
                     <div className="text-[10px]">
                       <p className="font-bold">{idx === 0 ? "Main" : `#${idx + 1}`}</p>
                       {idx > 0 && (
@@ -599,7 +599,8 @@ export function ProductsPanel({
                   <div className="flex items-center gap-2.5">
                     <img
                       src={p.images?.[0]?.url || "/images/products/acoustic-guitar.jpg"}
-                      alt=""
+                      alt={p.name}
+                      loading="lazy"
                       className="w-10 h-10 rounded-lg object-contain bg-white border border-[#E8E2D8]"
                     />
                     <div>
@@ -740,7 +741,7 @@ export function CategoriesPanel({
             {categoriesList.map((c) => (
               <tr key={c.id}>
                 <td className="p-3 font-bold flex items-center gap-2">
-                  <img src={c.image} alt="" className="w-8 h-8 rounded object-cover border border-[#E8E2D8]" />
+                  <img src={c.image} alt={c.name} loading="lazy" className="w-8 h-8 rounded object-cover border border-[#E8E2D8]" />
                   {c.name}
                 </td>
                 <td className="p-3 font-mono text-[#777777]">{c.slug}</td>

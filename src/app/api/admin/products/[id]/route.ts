@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { guardAdmin } from "@/lib/admin-guard";
 import { prisma } from "@/lib/prisma";
 import { recordAuditLog } from "@/lib/audit";
@@ -118,6 +119,7 @@ export async function PATCH(
     });
 
     await recordAuditLog(auth.session, "UPDATE_PRODUCT", "Product", id, product.name);
+    revalidatePath("/", "layout");
     return NextResponse.json({ product });
   } catch (err) {
     console.error("Admin update product error:", err);
@@ -135,5 +137,6 @@ export async function DELETE(
   const { id } = await context.params;
   await prisma.product.delete({ where: { id } });
   await recordAuditLog(auth.session, "DELETE_PRODUCT", "Product", id);
+  revalidatePath("/", "layout");
   return NextResponse.json({ ok: true });
 }

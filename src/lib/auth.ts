@@ -28,8 +28,13 @@ export interface SessionPayload {
 }
 
 function getJwtSecret() {
-  const secret =
-    process.env.AUTH_SECRET || "melodymart-local-dev-secret-change-in-production-32chars";
+  const secret = process.env.AUTH_SECRET;
+  if (!secret) {
+    if (process.env.VERCEL_ENV === "production") {
+      throw new Error("AUTH_SECRET environment variable must be configured in production.");
+    }
+    return new TextEncoder().encode("melodymart-local-dev-secret-change-in-production-32chars");
+  }
   return new TextEncoder().encode(secret);
 }
 

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { guardAdmin } from "@/lib/admin-guard";
 import { prisma } from "@/lib/prisma";
 import { recordAuditLog } from "@/lib/audit";
@@ -173,6 +174,7 @@ export async function POST(request: Request) {
     });
 
     await recordAuditLog(auth.session, "CREATE_PRODUCT", "Product", product.id, `${product.sku} - ${product.name}`);
+    revalidatePath("/", "layout");
     return NextResponse.json({ product }, { status: 201 });
   } catch (err) {
     console.error("Admin create product error:", err);

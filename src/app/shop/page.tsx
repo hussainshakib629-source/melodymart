@@ -1,8 +1,19 @@
 import React, { Suspense } from "react";
+import type { Metadata } from "next";
+import { cacheLife } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { ShopClient } from "@/components/ShopClient";
 
+export const metadata: Metadata = {
+  title: "Shop Musical Instruments & Audio Gear",
+  description:
+    "Browse guitars, keyboards, digital pianos, drums, violins, microphones, and studio recording gear across Bangladesh in BDT.",
+  alternates: { canonical: "/shop" },
+};
+
 async function ShopContent() {
+  "use cache";
+  cacheLife("minutes");
   const [categories, brands, initialProducts] = await Promise.all([
     prisma.category.findMany({
       where: { isActive: true },

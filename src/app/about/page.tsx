@@ -1,6 +1,14 @@
 import React from "react";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Award, ShieldCheck, Truck, Music, ArrowRight } from "lucide-react";
+
+export const metadata: Metadata = {
+  title: "About MelodyMart",
+  description:
+    "Learn about MelodyMart — Bangladesh's dedicated store for guitars, digital pianos, drums, microphones, and studio recording equipment.",
+  alternates: { canonical: "/about" },
+};
 
 export default function AboutPage() {
   return (

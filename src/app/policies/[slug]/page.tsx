@@ -1,4 +1,5 @@
 import React from "react";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -59,6 +60,21 @@ const POLICIES: Record<string, { title: string; sections: { heading: string; bod
 
 export async function generateStaticParams() {
   return Object.keys(POLICIES).map((slug) => ({ slug }));
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const policy = POLICIES[slug];
+  if (!policy) return { title: "Policy Not Found" };
+  return {
+    title: policy.title,
+    description: policy.sections[0]?.body.slice(0, 155),
+    alternates: { canonical: `/policies/${slug}` },
+  };
 }
 
 export default async function PolicyPage({

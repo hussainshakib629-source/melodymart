@@ -80,6 +80,8 @@ export function ProductCard({ product }: { product: ProductCardData }) {
           <img
             src={imageUrl}
             alt={product.name}
+            loading="lazy"
+            decoding="async"
             className="max-h-full max-w-full object-contain group-hover:scale-105 transition-transform duration-300"
           />
         </Link>

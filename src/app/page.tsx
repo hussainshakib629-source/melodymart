@@ -1,8 +1,11 @@
 import React, { Suspense } from "react";
+import { cacheLife } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { HomeClient } from "@/components/HomeSections";
 
 async function HomeContent() {
+  "use cache";
+  cacheLife("minutes");
   const featuredSlugs = [
     "yamaha-f310-acoustic-guitar",
     "fender-squier-sonic-stratocaster",

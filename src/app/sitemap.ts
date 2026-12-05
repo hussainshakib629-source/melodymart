@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { prisma } from "@/lib/prisma";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = "https://melodymart-umber.vercel.app";
+  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://melodymart-umber.vercel.app";
   const staticRoutes = [
     "",
     "/shop",
@@ -19,15 +19,25 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }));
 
   try {
-    const products = await prisma.product.findMany({
-      where: { status: "PUBLISHED" },
-      select: { slug: true, updatedAt: true },
-    });
+    const [products, categories] = await Promise.all([
+      prisma.product.findMany({
+        where: { status: "PUBLISHED" },
+        select: { slug: true, updatedAt: true },
+      }),
+      prisma.category.findMany({
+        where: { isActive: true },
+        select: { slug: true },
+      }),
+    ]);
     const productRoutes = products.map((p) => ({
       url: `${baseUrl}/products/${p.slug}`,
       lastModified: p.updatedAt,
     }));
-    return [...staticRoutes, ...productRoutes];
+    const categoryRoutes = categories.map((c) => ({
+      url: `${baseUrl}/shop?category=${c.slug}`,
+      lastModified: new Date(),
+    }));
+    return [...staticRoutes, ...productRoutes, ...categoryRoutes];
   } catch {
     return staticRoutes;
   }
